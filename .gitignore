@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# jamais de vidéos, d'images ni de jetons dans le dépôt
+*.mp4
+*.jpg
+*.png
+*.json
+.env
+*token*
+echecs_dechiffrement.txt
