@@ -43,10 +43,10 @@ The decryption tool works on its own. You do not need Claude Code to use it.
 The first time, setup takes about 10 minutes. Decrypting a full drive then takes one to two
 hours, and you can leave the computer alone during that time.
 
-Click your system below to open its guide.
+**👇 Choose your system below** (click its name to open the guide).
 
 <details>
-<summary><b>Windows 10 / 11</b>: click to open the guide</summary>
+<summary><h3>🪟 Windows 10 / 11</h3> &nbsp;👈 click to open the step-by-step guide</summary>
 
 #### Part 1: one-time setup
 
@@ -122,7 +122,7 @@ Click your system below to open its guide.
 </details>
 
 <details>
-<summary><b>macOS</b>: click to open the guide</summary>
+<summary><h3>🍎 macOS</h3> &nbsp;👈 click to open the step-by-step guide</summary>
 
 #### Part 1: one-time setup
 
@@ -198,7 +198,7 @@ Click your system below to open its guide.
 </details>
 
 <details>
-<summary><b>Linux</b>: click to open the guide</summary>
+<summary><h3>🐧 Linux</h3> &nbsp;👈 click to open the step-by-step guide</summary>
 
 #### Part 1: one-time setup
 
@@ -274,7 +274,7 @@ It runs inside [Claude Code](https://claude.com/claude-code), Anthropic's AI ass
 looks at still images taken from the videos, much as you would skim through them yourself.
 
 <details>
-<summary><b>What you need before you start</b>: click to open</summary>
+<summary><h3>🧰 What you need before you start</h3> &nbsp;👈 click to open</summary>
 
 - **Claude Code**, installed from https://claude.com/claude-code. It requires a paid Claude plan
   (Pro or higher) or an Anthropic API account. The desktop app and the terminal version both work.
@@ -289,7 +289,7 @@ looks at still images taken from the videos, much as you would skim through them
 </details>
 
 <details>
-<summary><b>How the sort works, step by step</b>: click to open</summary>
+<summary><h3>⚙️ How the sort works, step by step</h3> &nbsp;👈 click to open</summary>
 
 **1. You start the sort.** Plug the Tesla drive into the computer, open Claude Code in the project
 folder (in the desktop app, choose that folder; in a terminal, go into it and type `claude`), then
@@ -344,7 +344,7 @@ back anything you want to keep. Then delete `a_supprimer` yourself or tell Claud
 </details>
 
 <details>
-<summary><b>What the result looks like</b>: click to open</summary>
+<summary><h3>📁 What the result looks like</h3> &nbsp;👈 click to open</summary>
 
 The `Tri` folder is created on the drive, or in `TeslaCam_decrypted` if you decrypted the videos
 first. Folder names are in French: `evenements` means "events", `a_supprimer` means "to delete".
@@ -459,10 +459,10 @@ L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire po
 La première fois, l'installation prend une dizaine de minutes. Le déchiffrement d'une clé pleine
 prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
 
-Cliquez sur votre système ci-dessous pour ouvrir son guide.
+**👇 Choisissez votre système ci-dessous** (cliquez sur son nom pour ouvrir le guide).
 
 <details>
-<summary><b>Windows 10 / 11</b> : cliquez pour ouvrir le guide</summary>
+<summary><h3>🪟 Windows 10 / 11</h3> &nbsp;👈 cliquez pour ouvrir le guide pas à pas</summary>
 
 #### Partie 1 : installation (une seule fois)
 
@@ -544,7 +544,7 @@ Cliquez sur votre système ci-dessous pour ouvrir son guide.
 </details>
 
 <details>
-<summary><b>macOS</b> : cliquez pour ouvrir le guide</summary>
+<summary><h3>🍎 macOS</h3> &nbsp;👈 cliquez pour ouvrir le guide pas à pas</summary>
 
 #### Partie 1 : installation (une seule fois)
 
@@ -626,7 +626,7 @@ Cliquez sur votre système ci-dessous pour ouvrir son guide.
 </details>
 
 <details>
-<summary><b>Linux</b> : cliquez pour ouvrir le guide</summary>
+<summary><h3>🐧 Linux</h3> &nbsp;👈 cliquez pour ouvrir le guide pas à pas</summary>
 
 #### Partie 1 : installation (une seule fois)
 
@@ -703,7 +703,7 @@ Il fonctionne dans [Claude Code](https://claude.com/claude-code), l'assistant IA
 Claude regarde des images extraites des vidéos, un peu comme vous les feriez défiler vous-même.
 
 <details>
-<summary><b>Ce qu'il faut avant de commencer</b> : cliquez pour ouvrir</summary>
+<summary><h3>🧰 Ce qu'il faut avant de commencer</h3> &nbsp;👈 cliquez pour ouvrir</summary>
 
 - **Claude Code**, à installer depuis https://claude.com/claude-code. Il faut un abonnement Claude
   payant (Pro ou supérieur) ou un compte API Anthropic. L'application de bureau et la version
@@ -719,7 +719,7 @@ Claude regarde des images extraites des vidéos, un peu comme vous les feriez d�
 </details>
 
 <details>
-<summary><b>Comment se déroule le tri, étape par étape</b> : cliquez pour ouvrir</summary>
+<summary><h3>⚙️ Comment se déroule le tri, étape par étape</h3> &nbsp;👈 cliquez pour ouvrir</summary>
 
 **1. Vous lancez le tri.** Branchez la clé Tesla sur l'ordinateur, ouvrez Claude Code dans le
 dossier du projet (dans l'application de bureau, choisissez ce dossier ; dans un terminal, placez-vous
@@ -778,7 +778,7 @@ récupérez ce que vous voulez garder. Supprimez ensuite `a_supprimer` vous-mêm
 </details>
 
 <details>
-<summary><b>À quoi ressemble le résultat</b> : cliquez pour ouvrir</summary>
+<summary><h3>📁 À quoi ressemble le résultat</h3> &nbsp;👈 cliquez pour ouvrir</summary>
 
 Le dossier `Tri` est créé sur la clé, ou dans `TeslaCam_decrypted` si vous avez d'abord déchiffré
 les vidéos.
