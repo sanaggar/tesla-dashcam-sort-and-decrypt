@@ -1,65 +1,47 @@
-# Déchiffrer les vidéos d'une clé Tesla sur l'ordinateur
+# Déchiffrement : options avancées
 
-Outil : `outils/dechiffrer.py`. Il lit la clé sans jamais la modifier et écrit des copies
-déchiffrées sur le disque. Le jeton n'est envoyé qu'à Tesla (`https://dashcam.tesla.com`,
-adresse fixe dans le code) et il n'est jamais enregistré. Les vidéos ne quittent pas
-l'ordinateur.
+Le guide pas à pas, pour Windows, macOS et Linux, se trouve dans le [README](README.md#français)
+(sections « Déchiffrer vos clips, étape par étape »). Cette page décrit seulement les options
+utiles aux utilisateurs avancés.
 
-Place nécessaire sur le disque : autant que les vidéos de la clé (jusqu'à ≈ 500 Go pour une
-clé pleine). Vérifiez avec `df -h ~`.
+## Choisir les dossiers
 
-## 1. Test sans jeton (ne contacte personne, n'écrit rien)
-
-Branchez la clé, puis ouvrez un terminal dans le dossier du projet :
+Par défaut, l'outil trouve tout seul la clé Tesla branchée et écrit les vidéos déchiffrées dans
+un dossier `TeslaCam_decrypted` du dossier personnel. On peut indiquer les deux dossiers soi-même :
 
 ```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_dechiffre --test
+python3 -I outils/dechiffrer.py <dossier TeslaCam de la clé> <dossier de sortie>
 ```
 
-Il affiche le nombre de fichiers chiffrés et leur taille totale. Si la clé porte un autre
-nom, retrouvez-le avec `ls /media/$USER` et remplacez `TESLADRIVE`.
+Exemples :
 
-## 2. Récupérer un jeton (à faire soi-même : le jeton ne doit être communiqué à personne)
+| Système | Commande |
+|---|---|
+| Linux | `python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/Vidéos/TeslaCam` |
+| macOS | `python3 -I outils/dechiffrer.py /Volumes/TESLADRIVE/TeslaCam ~/Movies/TeslaCam` |
+| Windows | `python -I outils\dechiffrer.py E:\TeslaCam D:\TeslaCam` |
 
-Le jeton est une sorte de laissez-passer temporaire : il prouve à Tesla que vous êtes bien le
-propriétaire de la voiture, pour que Tesla vous donne les clés de vos vidéos.
+La racine de la clé (`E:\` ou `/Volumes/TESLADRIVE`) est aussi acceptée : l'outil va chercher le
+dossier `TeslaCam` à l'intérieur. Le dossier de sortie doit se trouver en dehors de la clé.
 
-1. Dans Chrome, ouvrez https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
-2. Appuyez sur **F12** : un panneau s'ouvre. Cliquez sur l'onglet **Network** (ou **Réseau**).
-3. Déposez **une** vidéo chiffrée de la clé sur la page (ou cliquez sur « Parcourir les fichiers »).
-4. Dans la liste du panneau, cliquez sur la ligne **batch**, puis sur l'onglet **Headers**
-   (**En-têtes**), et descendez jusqu'à *Request Headers*.
-5. Copiez toute la valeur de la ligne `authorization`. Elle est très longue et commence par
-   « Bearer » (le mot « Bearer » peut être inclus, l'outil l'enlève tout seul).
+## Autres options
 
-Le jeton expire au bout de quelques heures : récupérez-en un nouveau juste avant de lancer.
+- `--test` : essai à blanc. L'outil lit les en-têtes et compte les fichiers, sans contacter
+  Tesla ni rien écrire.
+- `--workers N` : nombre de vidéos déchiffrées en parallèle (6 par défaut). La vitesse dépend
+  surtout de la clé USB, il est rarement utile de le changer.
+- Variable d'environnement `TESLA_TOKEN` : si elle est définie, l'outil l'utilise au lieu de
+  demander le jeton. La saisie masquée reste préférable, car une variable peut être visible par
+  d'autres programmes.
 
-## 3. Lancer le déchiffrement
+## Fonctionnement
 
-```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_dechiffre
-```
+1. L'outil parcourt la clé et lit l'en-tête de chaque vidéo `.mp4` chiffrée.
+2. Il demande à Tesla, par lots de 20, la clé de chaque vidéo, en envoyant uniquement
+   l'identifiant et les informations de propriété déjà présentes dans l'en-tête.
+3. Il déchiffre chaque vidéo sur l'ordinateur (AES-128, par pages de 4 Ko) dans un fichier
+   temporaire, vérifie que le résultat est bien une vidéo MP4, puis lui donne son nom définitif.
+4. Les autres fichiers (`event.json`, `thumb.png`, README de Tesla) sont copiés tels quels.
 
-- L'outil demande le jeton. Cliquez dans le terminal, collez-le (clic droit → Coller, ou
-  Ctrl+Maj+V), puis appuyez une fois sur Entrée. Rien ne s'affiche pendant le collage : c'est
-  normal, la saisie est masquée et ne reste pas dans l'historique.
-- Il affiche d'abord **ce que le jeton autorise**. Si le jeton permet aussi de commander la
-  voiture, il le signale et demande confirmation avant de continuer.
-- Une barre de progression s'affiche. La durée dépend surtout de la vitesse de la clé USB :
-  comptez 1 à 2 h pour une clé pleine. Gardez la clé branchée et l'ordinateur allumé.
-- Si c'est interrompu ou si le jeton expire, relancez la même commande avec un nouveau jeton :
-  ce qui est déjà fait est sauté.
-- Les éventuels échecs sont listés dans `echecs_dechiffrement.txt`, dans le dossier de sortie.
-
-## 4. Ensuite
-
-Les vidéos déchiffrées sont dans `~/TeslaCam_dechiffre/EncryptedClips/SavedClips/…`, avec la
-même organisation que sur la clé. Pour les trier, ouvrez Claude Code dans le dossier du projet
-et écrivez :
-
-> Lis PROMPT.md et fais le tri. Les vidéos sont déjà déchiffrées dans
-> ~/TeslaCam_dechiffre/EncryptedClips/SavedClips (sur le disque, pas sur la clé).
-
-Note : les fichiers `event.json` et `thumb.png` de Tesla sont copiés tels quels, car leur
-format chiffré n'est pas documenté. L'heure de l'appui se lit dans le nom du dossier de
-l'événement.
+Une relance saute les vidéos déjà présentes dans le dossier de sortie. Les éventuels échecs sont
+listés dans `echecs_dechiffrement.txt`, dans ce même dossier.

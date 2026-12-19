@@ -1,120 +1,382 @@
 # Tesla Dashcam: Sort & Decrypt
 
-Batch-decrypt encrypted Tesla dashcam clips locally, and automatically sort the footage into
-named events with Claude Code.
+Batch-decrypt encrypted Tesla dashcam clips on your own computer (Windows, macOS or Linux),
+and automatically sort the footage into named events with Claude Code.
 
-[English](#english) · [Français](#français)
+[🇬🇧 English](#english) · [🇫🇷 Français](#français)
 
 > 🇫🇷 **La version française de ce document se trouve plus bas : [aller à la version française](#français).**
 
 ---
 
-## English
+<a name="english"></a>
+
+## 🇬🇧 English
 
 ### Overview
 
 A Tesla records six cameras onto a USB drive. Each press of the dashcam button saves about ten
 minutes of footage, so a drive quickly fills up with hundreds of gigabytes that nobody has time
 to watch. Since firmware 2026.20, the car can also encrypt these files. They then no longer play
-on a computer, and the car decrypts them one clip at a time.
+on a computer, and the car decrypts them only one clip at a time.
 
 This project contains two independent tools:
 
-| Tool | What it does | Needs |
+| Tool | What it does | What you need |
 |---|---|---|
-| **Decrypt** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Decrypts a whole drive in one command, in about the time it takes to copy it | Python and a Tesla account |
-| **Sort** ([`PROMPT.md`](PROMPT.md) and the scripts in [`outils/`](outils/)) | Reviews the footage, keeps only real events, keeps only the cameras that show them, and files each event in a folder named after what happened | [Claude Code](https://claude.com/claude-code) |
+| **Decrypt** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Decrypts a whole USB drive with one command. | A computer, Google Chrome and your Tesla account |
+| **Sort** ([`PROMPT.md`](PROMPT.md) and the scripts in [`outils/`](outils/)) | Reviews the footage, keeps only real events and the cameras that show them, and files each event in a folder named after what happened. | [Claude Code](https://claude.com/claude-code) |
 
-You can use the decryption tool on its own.
+The decryption tool works on its own. You do not need Claude Code to use it.
 
-### Requirements
+### Decrypting your clips, step by step
 
-- Linux, Python 3.10 or later, and `ffmpeg`
-- The Python packages `cryptography` (decryption) and `pillow` (sorting)
+**Before you start, you need:**
 
-On Ubuntu or Debian:
+- a computer running Windows 10 or 11, macOS, or Linux;
+- Google Chrome;
+- the email and password of the Tesla account linked to the car;
+- the car's USB drive;
+- free space on the computer at least equal to the size of the videos on the drive (up to about
+  500 GB for a full drive). The tool checks this for you before starting.
 
-```bash
-sudo apt install python3-cryptography python3-pil ffmpeg
-git clone https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt.git
-cd tesla-dashcam-sort-and-decrypt
-```
+The first time, setup takes about 10 minutes. Decrypting a full drive then takes one to two
+hours, and you can leave the computer alone during that time.
 
-### Decrypting clips
+Click your system below to open its guide.
 
-You will use a **terminal** (the command-line window: on Ubuntu, press `Ctrl+Alt+T`) and
-**Google Chrome**. Allow about 2 minutes of setup, then one to two hours of processing for a
-full drive.
+<details>
+<summary><b>Windows 10 / 11</b>: click to open the guide</summary>
 
-**Step 1: dry run.** Plug the USB drive into the computer. In the terminal, from the project
-folder, run:
+#### Part 1: one-time setup
 
-```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_decrypted --test
-```
+1. **Install Python** (the language the tool is written in).
+   Open the **Microsoft Store** from the Start menu, search for **Python**, choose the latest
+   **Python 3** published by the *Python Software Foundation*, and click **Get** or **Install**.
+2. **Download this project.**
+   At the top of this GitHub page, click the green **Code** button, then **Download ZIP**.
+   Open your **Downloads** folder, right-click the file `tesla-dashcam-sort-and-decrypt-main.zip`,
+   choose **Extract All…**, then **Extract**. A folder `tesla-dashcam-sort-and-decrypt-main` appears.
+3. **Open a terminal in that folder.** A terminal is a window where you type commands.
+   Open the `tesla-dashcam-sort-and-decrypt-main` folder (you should see `README.md` and an
+   `outils` folder inside), then right-click an empty area of the window:
+   - Windows 11: choose **Open in Terminal**;
+   - Windows 10: hold the **Shift** key while right-clicking, then choose
+     **Open PowerShell window here**.
+4. **Install the decryption component.** Copy the line below, paste it into the terminal with
+   **Ctrl+V** (or a right-click), then press **Enter**:
 
-This only reads the drive: nothing is sent and nothing is written. It shows how many encrypted
-videos it found and their total size. If the drive has another name, find it with
-`ls /media/$USER` and replace `TESLADRIVE`. Check that the computer has at least that much
-free space with `df -h ~`.
+   ```
+   python -m pip install cryptography
+   ```
 
-**Step 2: get your token.** Tesla keeps the decryption keys and gives them only to the owner of
-the car. The token is a temporary pass, valid for a few hours, that proves you are that owner.
-It works like a password: keep it to yourself.
+   Wait until you see `Successfully installed` (or `Requirement already satisfied`).
 
-1. In Chrome, go to https://dashcam.tesla.com and sign in with your Tesla account.
-2. Press **F12**. A developer panel opens, usually on the right.
-3. At the top of that panel, click the **Network** tab.
-4. On the web page, click **Browse files** and choose **one** video from the drive
-   (in `TeslaCam/EncryptedClips/SavedClips/…`).
-5. A line named **batch** appears in the Network list. Click it.
-6. In the **Headers** tab that opens, scroll to **Request Headers** and find the
-   `authorization` line. Select its whole value (a very long text starting with `Bearer`)
-   and copy it with `Ctrl+C`.
+#### Part 2: decrypt a drive
 
-**Step 3: decrypt.** Back in the terminal, run:
+5. **Plug the Tesla USB drive** into the computer. If Windows shows a pop-up about the drive,
+   close it.
+6. **Dry run.** In the terminal, paste this line and press **Enter**:
 
-```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_decrypted
-```
+   ```
+   python -I outils\dechiffrer.py --test
+   ```
 
-1. When the tool asks for the token, click inside the terminal, paste it with
-   `Ctrl+Shift+V` (or right-click, then **Paste**), and press `Enter` **once**.
-   **Nothing appears while you paste.** This is normal: the input is hidden so the token is
-   never shown on screen or saved in the terminal history.
-2. The tool shows what the token allows and how long it remains valid. If the token could
-   also control the car, it stops and asks for confirmation.
-3. A progress bar shows the remaining time. Keep the drive plugged in and the computer awake.
+   The tool finds the drive by itself and shows a line such as
+   `Tesla drive / clé Tesla : E:\TeslaCam`, then the number of encrypted videos. Nothing is sent
+   and nothing is written at this stage.
+7. **Get your token** from Chrome:
+   1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
+   2. Press **F12**. A panel opens next to the page.
+   3. At the top of the panel, click **Network**. If you do not see it, click **>>** first.
+   4. On the page, click **Browse files**, open the Tesla drive (`E:` for example), then
+      `TeslaCam` > `EncryptedClips` > `SavedClips` > any folder, and choose **one** file ending in `.mp4`.
+   5. A line named **batch** appears in the panel. Click it.
+   6. In the **Headers** tab, scroll down to **Request Headers** and find **authorization**.
+      Select its whole value with the mouse (a very long text starting with `Bearer`) and copy it
+      with **Ctrl+C**.
+8. **Decrypt.** Back in the terminal, paste this line and press **Enter**:
 
-The decrypted videos are in `~/TeslaCam_decrypted`, organised as on the drive. If the run
-stops, or if the token expires, get a new token and run the same command again: finished
-files are skipped. The full French guide is in [`DECHIFFRER.md`](DECHIFFRER.md).
+   ```
+   python -I outils\dechiffrer.py
+   ```
 
-To stop encryption of future recordings, go to **Controls > Safety > Encrypt Dashcam
-Recordings** in the car.
+   When the tool asks for the token, paste it with **Ctrl+V** (or a right-click) and press
+   **Enter** once. **Nothing appears on screen when you paste.** This is normal: the token is
+   hidden on purpose.
+9. **Wait.** A progress bar shows the time left. Keep the drive plugged in, and keep a laptop
+   on mains power so it does not go to sleep.
+10. **Open your videos.** In File Explorer, type `%USERPROFILE%\TeslaCam_decrypted` in the
+    address bar and press **Enter**. Your videos are in `EncryptedClips\SavedClips`, in one
+    folder per event, organised as on the drive.
 
-### Sorting footage
+**If something goes wrong**
 
-Open Claude Code in the project folder and type:
+- *`python` is not recognized*, or typing `python` opens the Microsoft Store: Python is not
+  installed yet. Do step 1, then close the terminal and open it again.
+- *No Tesla drive found*: wait a few seconds after plugging in the drive and try again. You can
+  also give the drive's letter yourself: `python -I outils\dechiffrer.py E:\`
+- *Token rejected or expired*: get a new token (step 7) and run step 8 again. Videos already
+  decrypted are skipped.
+
+</details>
+
+<details>
+<summary><b>macOS</b>: click to open the guide</summary>
+
+#### Part 1: one-time setup
+
+1. **Install Python** (the language the tool is written in).
+   Go to https://www.python.org/downloads/, click **Download Python 3…**, open the downloaded
+   file and follow the installer.
+   When it finishes, a Finder window opens: **double-click `Install Certificates.command`**.
+   This lets Python connect securely to Tesla. You can also find it later in
+   **Applications > Python 3.x**.
+2. **Download this project.**
+   At the top of this GitHub page, click the green **Code** button, then **Download ZIP**.
+   The Mac unzips it into your **Downloads** folder as `tesla-dashcam-sort-and-decrypt-main`.
+   If you only see a `.zip` file, double-click it.
+3. **Open a terminal in that folder.** A terminal is a window where you type commands.
+   Press **Cmd+Space**, type `Terminal` and press **Enter**. In the window that opens, type
+   `cd` followed by a space, then **drag the `tesla-dashcam-sort-and-decrypt-main` folder from
+   Finder into the Terminal window**, and press **Enter**.
+4. **Install the decryption component.** Copy the line below, paste it into Terminal with
+   **Cmd+V**, then press **Enter**:
+
+   ```
+   python3 -m pip install cryptography
+   ```
+
+   Wait until you see `Successfully installed` (or `Requirement already satisfied`).
+
+#### Part 2: decrypt a drive
+
+5. **Plug the Tesla USB drive** into the Mac.
+6. **Dry run.** In Terminal, paste this line and press **Enter**:
+
+   ```
+   python3 -I outils/dechiffrer.py --test
+   ```
+
+   If macOS asks whether Terminal may access files on a removable volume, click **Allow**.
+   The tool finds the drive by itself and shows a line such as
+   `Tesla drive / clé Tesla : /Volumes/TESLADRIVE/TeslaCam`, then the number of encrypted
+   videos. Nothing is sent and nothing is written at this stage.
+7. **Get your token** from Chrome:
+   1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
+   2. Press **Cmd+Option+I**. A panel opens next to the page.
+   3. At the top of the panel, click **Network**. If you do not see it, click **>>** first.
+   4. On the page, click **Browse files**, open the Tesla drive, then `TeslaCam` >
+      `EncryptedClips` > `SavedClips` > any folder, and choose **one** file ending in `.mp4`.
+   5. A line named **batch** appears in the panel. Click it.
+   6. In the **Headers** tab, scroll down to **Request Headers** and find **authorization**.
+      Select its whole value with the mouse (a very long text starting with `Bearer`) and copy it
+      with **Cmd+C**.
+8. **Decrypt.** Back in Terminal, paste this line and press **Enter**:
+
+   ```
+   caffeinate -i python3 -I outils/dechiffrer.py
+   ```
+
+   (`caffeinate -i` keeps the Mac awake until the end.) When the tool asks for the token, paste
+   it with **Cmd+V** and press **Enter** once. **Nothing appears on screen when you paste.** This
+   is normal: the token is hidden on purpose.
+9. **Wait.** A progress bar shows the time left. Keep the drive plugged in.
+10. **Open your videos.** In Finder, choose **Go > Home**, then open `TeslaCam_decrypted`. Your
+    videos are in `EncryptedClips/SavedClips`, in one folder per event, organised as on the drive.
+
+**If something goes wrong**
+
+- *`command not found: python3`*: Python is not installed yet. Do step 1, then open a new
+  Terminal window.
+- *A message about Tesla's HTTPS certificate*: do the end of step 1
+  (`Install Certificates.command`), then try again.
+- *No Tesla drive found*: wait a few seconds after plugging in the drive and try again.
+- *Token rejected or expired*: get a new token (step 7) and run step 8 again. Videos already
+  decrypted are skipped.
+
+</details>
+
+<details>
+<summary><b>Linux</b>: click to open the guide</summary>
+
+#### Part 1: one-time setup
+
+1. **Install the decryption component.** Python is already installed on most distributions.
+   On Ubuntu or Debian, open a terminal (**Ctrl+Alt+T**) and run:
+
+   ```bash
+   sudo apt install python3-cryptography
+   ```
+
+   On other distributions: `python3 -m pip install --user cryptography`.
+2. **Download this project**, either with the green **Code > Download ZIP** button (then extract
+   it), or with git:
+
+   ```bash
+   git clone https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt.git
+   ```
+
+3. **Open a terminal in the project folder**: right-click inside the folder and choose
+   **Open in Terminal**, or run `cd tesla-dashcam-sort-and-decrypt`.
+
+#### Part 2: decrypt a drive
+
+4. **Plug the Tesla USB drive** into the computer.
+5. **Dry run** (nothing is sent or written). The tool finds the drive under `/media` or
+   `/run/media` by itself:
+
+   ```bash
+   python3 -I outils/dechiffrer.py --test
+   ```
+
+6. **Get your token** from Chrome:
+   1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
+   2. Press **F12**, then click the **Network** tab.
+   3. On the page, click **Browse files** and choose **one** `.mp4` file from
+      `TeslaCam/EncryptedClips/SavedClips/…` on the drive.
+   4. Click the **batch** line. In **Headers > Request Headers**, copy the whole value of
+      **authorization** (it starts with `Bearer`).
+7. **Decrypt:**
+
+   ```bash
+   python3 -I outils/dechiffrer.py
+   ```
+
+   Paste the token with **Ctrl+Shift+V** (or a right-click) and press **Enter** once. Nothing
+   appears when you paste: the input is hidden on purpose.
+8. **Wait** for the progress bar to finish. The videos are in `~/TeslaCam_decrypted`, organised
+   as on the drive.
+
+You can also choose the folders yourself:
+`python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/Videos/TeslaCam`
+
+</details>
+
+**Good to know, on every system**
+
+- The token is a temporary pass, valid for a few hours, that proves to Tesla that you own the
+  car. Treat it like a password and never share it. Before using it, the tool shows what it
+  allows. If it could also control the car, the tool stops and asks for confirmation.
+- If the decryption stops (computer asleep, drive unplugged, token expired), run the same
+  command again with a new token: videos already decrypted are skipped.
+- To stop encrypting future recordings, go to **Controls > Safety > Encrypt Dashcam
+  Recordings** in the car.
+
+### Sorting the footage
+
+The sorting tool watches the footage for you. For every press of the dashcam button, it finds what
+happened, keeps only the minutes and cameras that show it, and files it in a folder with a clear
+name such as `2026-01-15_scooter_double_par_la_droite` (folder names are in French: here,
+"scooter overtaking on the right"). Everything else is set aside for deletion, and **nothing is deleted without your approval**.
+
+It runs inside [Claude Code](https://claude.com/claude-code), Anthropic's AI assistant: Claude
+looks at still images taken from the videos, much as you would skim through them yourself.
+
+<details>
+<summary><b>What you need before you start</b>: click to open</summary>
+
+- **Claude Code**, installed from https://claude.com/claude-code. It requires a paid Claude plan
+  (Pro or higher) or an Anthropic API account. The desktop app and the terminal version both work.
+- **The project folder**, downloaded as described in the decryption guide above.
+- **Readable videos.** If your car encrypts its recordings (an `EncryptedClips` folder on the
+  drive), decrypt them first with the decryption tool. Claude then sorts the decrypted copies in
+  `TeslaCam_decrypted`.
+- **Two small tools** that read the videos: `ffmpeg` and the Python package `pillow`. You do not
+  need to install them in advance: Claude checks for them at the start and tells you exactly what
+  to install on your system if one is missing.
+
+</details>
+
+<details>
+<summary><b>How the sort works, step by step</b>: click to open</summary>
+
+**1. You start the sort.** Plug the Tesla drive into the computer, open Claude Code in the project
+folder (in the desktop app, choose that folder; in a terminal, go into it and type `claude`), then
+type:
 
 > Read PROMPT.md and run the sort.
 
-The result goes in a `Tri/` folder:
+From there, Claude does the work and tells you what it is doing. You can follow along or leave it
+running.
 
-- `evenements/<date>_<event_name>/` ("events"): one folder per event, holding only the relevant
-  cameras and minutes, plus a `description.txt` that says what happens, when, and on which
-  camera. Uncertain cases are kept too, with a name starting with `doute_` ("doubt").
-- `a_supprimer/` ("to delete"): everything else, with a `note.txt` that explains why.
-  Nothing is deleted without your approval.
+**2. Claude checks everything first.** It finds the drive, checks that the videos can be read (if
+they are encrypted, it stops and asks you to decrypt them), checks that `ffmpeg` and `pillow` are
+installed and that there is enough free space, and asks you what to do if a previous sort is
+already there. It only looks at `SavedClips`, the recordings you saved with the button or the horn.
 
-The review is done in two passes:
+**3. First pass: the moments just before each press.** For each saved recording, Claude builds
+contact sheets: one image every 5 seconds from all six cameras, over the 2½ minutes before you
+pressed the button. Several helper agents review these sheets in parallel, starting with the last
+seconds. When a moment looks suspicious, they zoom in with one image every 2 seconds. For each
+recording they note whether there is an event, what happens, at what time, and which cameras show it.
+During this review, nothing on the drive is changed.
 
-1. Contact sheets of the six cameras over the 2½ minutes before each button press.
-2. For sequences where nothing was found, the front camera over the whole video. The button is
-   often pressed late, sometimes several minutes after the event.
+**4. Filing the first results.** Claude first does a dry run to check that every file will go to
+the right place, then files for real:
 
-The prompt and the review instructions are written in French. Claude Code follows them and
-replies in the language you use.
+- event found: the cameras and minutes that show it go to `Tri/evenements/<date>_<name>/`, with a
+  `description.txt`; the rest of that recording goes to `Tri/a_supprimer/`;
+- nothing found: the whole recording goes to `Tri/a_verifier/` ("to check") for the second pass.
+
+Files are moved, not copied, so this takes no extra space.
+
+**5. Second pass: the whole video.** The button is often pressed late, sometimes several minutes
+after the event. For each recording left in `a_verifier`, Claude goes through the front camera over
+the full ten minutes, one image every 2 seconds, and zooms in on all six cameras around any
+suspicious moment.
+
+- event found: filed in `Tri/evenements/` as in step 4. If Claude is not sure, the folder name
+  starts with `doute_` ("doubt") so that you can check it yourself;
+- still nothing: the whole recording goes to `Tri/a_supprimer/`, with a `note.txt` explaining
+  what was checked.
+
+**6. While it runs**, Claude shows progress bars and regularly tells you how many events and doubts
+it has found so far.
+
+**7. At the end**, Claude gives you a summary table (number and size of the folders kept and set
+aside, clear events versus doubts, free space on the drive) and a few notable examples. It then
+asks whether you want to empty `a_supprimer`, and does nothing until you say yes.
+
+**8. Your turn to check.** Watch the `doute_` folders, skim the notes in `a_supprimer`, and move
+back anything you want to keep. Then delete `a_supprimer` yourself or tell Claude to do it.
+
+</details>
+
+<details>
+<summary><b>What the result looks like</b>: click to open</summary>
+
+The `Tri` folder is created on the drive, or in `TeslaCam_decrypted` if you decrypted the videos
+first. Folder names are in French: `evenements` means "events", `a_supprimer` means "to delete".
+
+```
+Tri/
+├── evenements/
+│   ├── 2026-01-15_scooter_double_par_la_droite/
+│   │   ├── 2026-01-15_08-29-41-front.mp4
+│   │   ├── 2026-01-15_08-29-41-right_repeater.mp4
+│   │   ├── description.txt      what happens, when, on which camera
+│   │   ├── event.json
+│   │   └── thumb.png
+│   └── 2026-01-16_doute_voiture_freine_brusquement/
+│       └── ...                  uncertain: worth a look
+└── a_supprimer/
+    ├── 2026-01-15_08-30-12/     the unused cameras and minutes
+    └── 2026-01-16_22-10-27/
+        ├── ...
+        └── note.txt             why nothing was kept
+```
+
+</details>
+
+**Good to know**
+
+- Sorting a full drive analyses thousands of images. It can take a few hours and uses a large part
+  of your Claude plan's usage.
+- To review the footage, Claude Code sends still images from your videos to Anthropic. See
+  [Security and privacy](#security-and-privacy) below.
+- The prompt and review instructions are written in French, but Claude replies in the language you
+  write in.
 
 ### Security and privacy
 
@@ -128,12 +390,11 @@ it is one short file with no dependency other than Python's `cryptography` packa
 | Your videos | Nowhere. They are decrypted on your computer. |
 | Your token | Only to Tesla, to ask for the keys. Never displayed or written to disk, and not kept in the terminal history. |
 | Each clip's identifier and ownership details (VIN, key ID, timestamp, wrapped key, public key) | Only to Tesla. They are already in each file's header and Tesla needs them to return the key. |
-| Your Tesla password | Never requested. You sign in on Tesla's own website. |
+| Your Tesla password | Never requested by the tool. You sign in on Tesla's own website. |
 
 Other safeguards:
+
 - The USB drive is only read. Decrypted copies are written to a separate folder.
-- Before using the token, the tool decodes it locally and shows what it allows. If it could
-  control the car, the tool asks for confirmation.
 - A wrong key is detected from the MP4 header, and an interrupted run leaves no partial file.
 
 **Sorting is different.** It relies on Claude Code, which sends still images extracted from
@@ -146,7 +407,9 @@ not involve Claude at all.
 - Only `.mp4` videos are decrypted. The small `event.json` and `thumb.png` files use an
   undocumented variant of the format and are copied as they are. The event time can be read
   from the folder name.
-- Tested on Linux only.
+- Decryption has been tested on Linux. Windows and macOS use the same code and are supported,
+  but have not been tested on real hardware yet. If something does not work, please
+  [open an issue](https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/issues).
 - This is an unofficial project, not affiliated with Tesla. Use it only on your own recordings.
 
 ### Credits and license
@@ -161,7 +424,9 @@ Released under the MIT license. See [`LICENSE`](LICENSE).
 
 ---
 
-## Français
+<a name="français"></a>
+
+## 🇫🇷 Français
 
 ### Présentation
 
@@ -173,102 +438,377 @@ déchiffre qu'un par un.
 
 Ce projet contient deux outils indépendants :
 
-| Outil | Ce qu'il fait | Nécessite |
+| Outil | Ce qu'il fait | Ce qu'il faut |
 |---|---|---|
-| **Déchiffrement** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Déchiffre toute une clé en une seule commande, à peu près en la durée d'une copie | Python et un compte Tesla |
-| **Tri** ([`PROMPT.md`](PROMPT.md) et les scripts de [`outils/`](outils/)) | Regarde les vidéos, ne garde que les vrais événements et les caméras qui les montrent, et range chaque événement dans un dossier nommé d'après ce qui s'est passé | [Claude Code](https://claude.com/claude-code) |
+| **Déchiffrement** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Déchiffre toute une clé USB en une seule commande. | Un ordinateur, Google Chrome et votre compte Tesla |
+| **Tri** ([`PROMPT.md`](PROMPT.md) et les scripts de [`outils/`](outils/)) | Regarde les vidéos, ne garde que les vrais événements et les caméras qui les montrent, et range chaque événement dans un dossier nommé d'après ce qui s'est passé. | [Claude Code](https://claude.com/claude-code) |
 
-L'outil de déchiffrement s'utilise seul.
+L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire pour l'utiliser.
 
-### Prérequis
+### Déchiffrer vos clips, étape par étape
 
-- Linux, Python 3.10 ou plus récent, et `ffmpeg`
-- Les paquets Python `cryptography` (déchiffrement) et `pillow` (tri)
+**Avant de commencer, il vous faut :**
 
-Sous Ubuntu ou Debian :
+- un ordinateur sous Windows 10 ou 11, macOS ou Linux ;
+- Google Chrome ;
+- l'adresse e-mail et le mot de passe du compte Tesla associé à la voiture ;
+- la clé USB de la voiture ;
+- de la place libre sur l'ordinateur, au moins autant que la taille des vidéos de la clé
+  (jusqu'à environ 500 Go pour une clé pleine). L'outil le vérifie avant de commencer.
 
-```bash
-sudo apt install python3-cryptography python3-pil ffmpeg
-git clone https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt.git
-cd tesla-dashcam-sort-and-decrypt
-```
+La première fois, l'installation prend une dizaine de minutes. Le déchiffrement d'une clé pleine
+prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
 
-### Déchiffrer les clips
+Cliquez sur votre système ci-dessous pour ouvrir son guide.
 
-Il faut un **terminal** (la fenêtre de commandes : sous Ubuntu, `Ctrl+Alt+T`) et **Google
-Chrome**. Comptez 2 minutes de préparation, puis une à deux heures de traitement pour une clé
-pleine.
+<details>
+<summary><b>Windows 10 / 11</b> : cliquez pour ouvrir le guide</summary>
 
-**Étape 1 : essai à blanc.** Branchez la clé USB sur l'ordinateur. Dans le terminal, depuis le
-dossier du projet, lancez :
+#### Partie 1 : installation (une seule fois)
 
-```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_dechiffre --test
-```
+1. **Installer Python** (le langage dans lequel l'outil est écrit).
+   Ouvrez le **Microsoft Store** depuis le menu Démarrer, recherchez **Python**, choisissez le
+   **Python 3** le plus récent publié par la *Python Software Foundation*, puis cliquez sur
+   **Obtenir** ou **Installer**.
+2. **Télécharger ce projet.**
+   En haut de cette page GitHub, cliquez sur le bouton vert **Code**, puis sur
+   **Download ZIP**. Ouvrez votre dossier **Téléchargements**, faites un clic droit sur le
+   fichier `tesla-dashcam-sort-and-decrypt-main.zip`, choisissez **Extraire tout…**, puis
+   **Extraire**. Un dossier `tesla-dashcam-sort-and-decrypt-main` apparaît.
+3. **Ouvrir un terminal dans ce dossier.** Un terminal est une fenêtre dans laquelle on tape
+   des commandes. Ouvrez le dossier `tesla-dashcam-sort-and-decrypt-main` (vous devez y voir
+   `README.md` et un dossier `outils`), puis faites un clic droit dans une zone vide de la fenêtre :
+   - Windows 11 : choisissez **Ouvrir dans le Terminal** ;
+   - Windows 10 : maintenez la touche **Maj** enfoncée pendant le clic droit, puis choisissez
+     **Ouvrir la fenêtre PowerShell ici**.
+4. **Installer le composant de déchiffrement.** Copiez la ligne ci-dessous, collez-la dans le
+   terminal avec **Ctrl+V** (ou un clic droit), puis appuyez sur **Entrée** :
 
-Cette commande lit seulement la clé : rien n'est envoyé ni écrit. Elle affiche le nombre de
-vidéos chiffrées trouvées et leur taille totale. Si la clé porte un autre nom, retrouvez-le avec
-`ls /media/$USER` et remplacez `TESLADRIVE`. Vérifiez que l'ordinateur a au moins autant de
-place libre avec `df -h ~`.
+   ```
+   python -m pip install cryptography
+   ```
 
-**Étape 2 : récupérer votre jeton.** Tesla conserve les clés de déchiffrement et ne les donne
-qu'au propriétaire de la voiture. Le jeton est un laissez-passer temporaire, valable quelques
-heures, qui prouve que vous êtes ce propriétaire. Il se traite comme un mot de passe : ne le
-communiquez à personne.
+   Attendez de voir `Successfully installed` (ou `Requirement already satisfied`).
 
-1. Dans Chrome, allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
-2. Appuyez sur **F12**. Un panneau de développement s'ouvre, en général à droite.
-3. En haut de ce panneau, cliquez sur l'onglet **Network** (ou **Réseau**).
-4. Sur la page, cliquez sur **Parcourir les fichiers** et choisissez **une seule** vidéo de la
-   clé (dans `TeslaCam/EncryptedClips/SavedClips/…`).
-5. Une ligne nommée **batch** apparaît dans la liste Network. Cliquez dessus.
-6. Dans l'onglet **Headers** (**En-têtes**) qui s'ouvre, descendez jusqu'à **Request Headers**
-   et trouvez la ligne `authorization`. Sélectionnez toute sa valeur (un très long texte qui
-   commence par `Bearer`) et copiez-la avec `Ctrl+C`.
+#### Partie 2 : déchiffrer une clé
 
-**Étape 3 : déchiffrer.** De retour dans le terminal, lancez :
+5. **Branchez la clé USB Tesla** sur l'ordinateur. Si Windows affiche une fenêtre à propos de
+   la clé, fermez-la.
+6. **Essai à blanc.** Dans le terminal, collez cette ligne et appuyez sur **Entrée** :
 
-```bash
-python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/TeslaCam_dechiffre
-```
+   ```
+   python -I outils\dechiffrer.py --test
+   ```
 
-1. Quand l'outil demande le jeton, cliquez dans le terminal, collez-le avec `Ctrl+Maj+V`
-   (ou clic droit, puis **Coller**) et appuyez **une seule fois** sur `Entrée`.
-   **Rien ne s'affiche pendant le collage.** C'est normal : la saisie est masquée, pour que le
-   jeton n'apparaisse jamais à l'écran ni dans l'historique du terminal.
-2. L'outil affiche ce que le jeton autorise et combien de temps il reste valable. Si le jeton
-   permet aussi de commander la voiture, il s'arrête et demande confirmation.
-3. Une barre de progression indique le temps restant. Gardez la clé branchée et l'ordinateur
-   allumé.
+   L'outil trouve la clé tout seul et affiche une ligne comme
+   `Tesla drive / clé Tesla : E:\TeslaCam`, puis le nombre de vidéos chiffrées. À ce stade,
+   rien n'est envoyé ni écrit.
+7. **Récupérez votre jeton** dans Chrome :
+   1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
+   2. Appuyez sur **F12**. Un panneau s'ouvre à côté de la page.
+   3. En haut de ce panneau, cliquez sur **Network** (ou **Réseau**). S'il n'apparaît pas,
+      cliquez d'abord sur **>>**.
+   4. Sur la page, cliquez sur **Parcourir les fichiers**, ouvrez la clé Tesla (`E:` par
+      exemple), puis `TeslaCam` > `EncryptedClips` > `SavedClips` > n'importe quel dossier, et
+      choisissez **un seul** fichier qui se termine par `.mp4`.
+   5. Une ligne nommée **batch** apparaît dans le panneau. Cliquez dessus.
+   6. Dans l'onglet **Headers** (**En-têtes**), descendez jusqu'à **Request Headers** et
+      trouvez **authorization**. Sélectionnez toute sa valeur à la souris (un très long texte qui
+      commence par `Bearer`) et copiez-la avec **Ctrl+C**.
+8. **Déchiffrez.** De retour dans le terminal, collez cette ligne et appuyez sur **Entrée** :
 
-Les vidéos déchiffrées se trouvent dans `~/TeslaCam_dechiffre`, organisées comme sur la clé. Si
-le traitement s'arrête ou si le jeton expire, récupérez un nouveau jeton et relancez la même
-commande : les fichiers déjà faits sont sautés. La notice complète est dans
-[`DECHIFFRER.md`](DECHIFFRER.md).
+   ```
+   python -I outils\dechiffrer.py
+   ```
 
-Pour ne plus chiffrer les prochains enregistrements, dans la voiture : **Contrôles > Sécurité >
-Chiffrer les enregistrements de la caméra embarquée**.
+   Quand l'outil demande le jeton, collez-le avec **Ctrl+V** (ou un clic droit) et appuyez
+   **une seule fois** sur **Entrée**. **Rien ne s'affiche quand vous collez.** C'est normal : le
+   jeton est masqué volontairement.
+9. **Patientez.** Une barre de progression indique le temps restant. Laissez la clé branchée,
+   et gardez un ordinateur portable sur secteur pour qu'il ne se mette pas en veille.
+10. **Ouvrez vos vidéos.** Dans l'Explorateur de fichiers, tapez
+    `%USERPROFILE%\TeslaCam_decrypted` dans la barre d'adresse et appuyez sur **Entrée**. Vos
+    vidéos se trouvent dans `EncryptedClips\SavedClips`, un dossier par événement, organisées
+    comme sur la clé.
+
+**En cas de problème**
+
+- *`python` n'est pas reconnu*, ou taper `python` ouvre le Microsoft Store : Python n'est pas
+  encore installé. Faites l'étape 1, puis fermez le terminal et rouvrez-le.
+- *Aucune clé Tesla trouvée* : attendez quelques secondes après avoir branché la clé, puis
+  réessayez. Vous pouvez aussi indiquer vous-même la lettre de la clé :
+  `python -I outils\dechiffrer.py E:\`
+- *Jeton refusé ou expiré* : récupérez un nouveau jeton (étape 7) et refaites l'étape 8. Les
+  vidéos déjà déchiffrées sont sautées.
+
+</details>
+
+<details>
+<summary><b>macOS</b> : cliquez pour ouvrir le guide</summary>
+
+#### Partie 1 : installation (une seule fois)
+
+1. **Installer Python** (le langage dans lequel l'outil est écrit).
+   Allez sur https://www.python.org/downloads/, cliquez sur **Download Python 3…**, ouvrez le
+   fichier téléchargé et suivez l'installation.
+   À la fin, une fenêtre du Finder s'ouvre : **double-cliquez sur `Install Certificates.command`**.
+   Cela permet à Python de se connecter de façon sécurisée à Tesla. Ce fichier se trouve aussi
+   dans **Applications > Python 3.x**.
+2. **Télécharger ce projet.**
+   En haut de cette page GitHub, cliquez sur le bouton vert **Code**, puis sur
+   **Download ZIP**. Le Mac le décompresse dans votre dossier **Téléchargements** sous le nom
+   `tesla-dashcam-sort-and-decrypt-main`. Si vous ne voyez qu'un fichier `.zip`, double-cliquez
+   dessus.
+3. **Ouvrir un terminal dans ce dossier.** Un terminal est une fenêtre dans laquelle on tape
+   des commandes. Appuyez sur **Cmd+Espace**, tapez `Terminal` et appuyez sur **Entrée**. Dans
+   la fenêtre qui s'ouvre, tapez `cd` suivi d'une espace, puis **faites glisser le dossier
+   `tesla-dashcam-sort-and-decrypt-main` depuis le Finder dans la fenêtre du Terminal**, et
+   appuyez sur **Entrée**.
+4. **Installer le composant de déchiffrement.** Copiez la ligne ci-dessous, collez-la dans le
+   Terminal avec **Cmd+V**, puis appuyez sur **Entrée** :
+
+   ```
+   python3 -m pip install cryptography
+   ```
+
+   Attendez de voir `Successfully installed` (ou `Requirement already satisfied`).
+
+#### Partie 2 : déchiffrer une clé
+
+5. **Branchez la clé USB Tesla** sur le Mac.
+6. **Essai à blanc.** Dans le Terminal, collez cette ligne et appuyez sur **Entrée** :
+
+   ```
+   python3 -I outils/dechiffrer.py --test
+   ```
+
+   Si macOS demande si le Terminal peut accéder aux fichiers d'un volume amovible, cliquez sur
+   **Autoriser**. L'outil trouve la clé tout seul et affiche une ligne comme
+   `Tesla drive / clé Tesla : /Volumes/TESLADRIVE/TeslaCam`, puis le nombre de vidéos chiffrées.
+   À ce stade, rien n'est envoyé ni écrit.
+7. **Récupérez votre jeton** dans Chrome :
+   1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
+   2. Appuyez sur **Cmd+Option+I**. Un panneau s'ouvre à côté de la page.
+   3. En haut de ce panneau, cliquez sur **Network** (ou **Réseau**). S'il n'apparaît pas,
+      cliquez d'abord sur **>>**.
+   4. Sur la page, cliquez sur **Parcourir les fichiers**, ouvrez la clé Tesla, puis
+      `TeslaCam` > `EncryptedClips` > `SavedClips` > n'importe quel dossier, et choisissez
+      **un seul** fichier qui se termine par `.mp4`.
+   5. Une ligne nommée **batch** apparaît dans le panneau. Cliquez dessus.
+   6. Dans l'onglet **Headers** (**En-têtes**), descendez jusqu'à **Request Headers** et
+      trouvez **authorization**. Sélectionnez toute sa valeur à la souris (un très long texte qui
+      commence par `Bearer`) et copiez-la avec **Cmd+C**.
+8. **Déchiffrez.** De retour dans le Terminal, collez cette ligne et appuyez sur **Entrée** :
+
+   ```
+   caffeinate -i python3 -I outils/dechiffrer.py
+   ```
+
+   (`caffeinate -i` empêche le Mac de se mettre en veille jusqu'à la fin.) Quand l'outil demande
+   le jeton, collez-le avec **Cmd+V** et appuyez **une seule fois** sur **Entrée**. **Rien ne
+   s'affiche quand vous collez.** C'est normal : le jeton est masqué volontairement.
+9. **Patientez.** Une barre de progression indique le temps restant. Laissez la clé branchée.
+10. **Ouvrez vos vidéos.** Dans le Finder, choisissez **Aller > Départ**, puis ouvrez
+    `TeslaCam_decrypted`. Vos vidéos se trouvent dans `EncryptedClips/SavedClips`, un dossier
+    par événement, organisées comme sur la clé.
+
+**En cas de problème**
+
+- *`command not found: python3`* : Python n'est pas encore installé. Faites l'étape 1, puis
+  ouvrez une nouvelle fenêtre de Terminal.
+- *Un message sur le certificat HTTPS de Tesla* : faites la fin de l'étape 1
+  (`Install Certificates.command`), puis réessayez.
+- *Aucune clé Tesla trouvée* : attendez quelques secondes après avoir branché la clé, puis
+  réessayez.
+- *Jeton refusé ou expiré* : récupérez un nouveau jeton (étape 7) et refaites l'étape 8. Les
+  vidéos déjà déchiffrées sont sautées.
+
+</details>
+
+<details>
+<summary><b>Linux</b> : cliquez pour ouvrir le guide</summary>
+
+#### Partie 1 : installation (une seule fois)
+
+1. **Installer le composant de déchiffrement.** Python est déjà installé sur la plupart des
+   distributions. Sous Ubuntu ou Debian, ouvrez un terminal (**Ctrl+Alt+T**) et lancez :
+
+   ```bash
+   sudo apt install python3-cryptography
+   ```
+
+   Sur les autres distributions : `python3 -m pip install --user cryptography`.
+2. **Télécharger ce projet**, soit avec le bouton vert **Code > Download ZIP** (puis
+   décompressez-le), soit avec git :
+
+   ```bash
+   git clone https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt.git
+   ```
+
+3. **Ouvrir un terminal dans le dossier du projet** : clic droit dans le dossier, puis
+   **Ouvrir dans un terminal**, ou bien `cd tesla-dashcam-sort-and-decrypt`.
+
+#### Partie 2 : déchiffrer une clé
+
+4. **Branchez la clé USB Tesla** sur l'ordinateur.
+5. **Essai à blanc** (rien n'est envoyé ni écrit). L'outil trouve la clé tout seul dans
+   `/media` ou `/run/media` :
+
+   ```bash
+   python3 -I outils/dechiffrer.py --test
+   ```
+
+6. **Récupérez votre jeton** dans Chrome :
+   1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
+   2. Appuyez sur **F12**, puis cliquez sur l'onglet **Network** (ou **Réseau**).
+   3. Sur la page, cliquez sur **Parcourir les fichiers** et choisissez **un seul** fichier
+      `.mp4` dans `TeslaCam/EncryptedClips/SavedClips/…` sur la clé.
+   4. Cliquez sur la ligne **batch**. Dans **Headers > Request Headers**, copiez toute la valeur
+      de **authorization** (elle commence par `Bearer`).
+7. **Déchiffrez :**
+
+   ```bash
+   python3 -I outils/dechiffrer.py
+   ```
+
+   Collez le jeton avec **Ctrl+Maj+V** (ou un clic droit) et appuyez **une seule fois** sur
+   **Entrée**. Rien ne s'affiche quand vous collez : la saisie est masquée volontairement.
+8. **Patientez** jusqu'à la fin de la barre de progression. Les vidéos se trouvent dans
+   `~/TeslaCam_decrypted`, organisées comme sur la clé.
+
+Vous pouvez aussi choisir les dossiers vous-même :
+`python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/Vidéos/TeslaCam`
+
+</details>
+
+**Bon à savoir, quel que soit le système**
+
+- Le jeton est un laissez-passer temporaire, valable quelques heures, qui prouve à Tesla que
+  vous êtes le propriétaire de la voiture. Traitez-le comme un mot de passe et ne le
+  communiquez à personne. Avant de s'en servir, l'outil affiche ce qu'il autorise. S'il permet
+  aussi de commander la voiture, l'outil s'arrête et demande confirmation.
+- Si le déchiffrement s'arrête (ordinateur en veille, clé débranchée, jeton expiré), relancez la
+  même commande avec un nouveau jeton : les vidéos déjà déchiffrées sont sautées.
+- Pour ne plus chiffrer les prochains enregistrements, dans la voiture : **Contrôles >
+  Sécurité > Chiffrer les enregistrements de la caméra embarquée**.
 
 ### Trier les vidéos
 
-Ouvrez Claude Code dans le dossier du projet et écrivez :
+L'outil de tri regarde les vidéos à votre place. Pour chaque appui sur le bouton de la caméra
+embarquée, il trouve ce qui s'est passé, ne garde que les minutes et les caméras qui le montrent, et
+le range dans un dossier au nom explicite, par exemple `2026-01-15_scooter_double_par_la_droite`.
+Tout le reste est mis de côté pour être supprimé, et **rien n'est effacé sans votre accord**.
+
+Il fonctionne dans [Claude Code](https://claude.com/claude-code), l'assistant IA d'Anthropic :
+Claude regarde des images extraites des vidéos, un peu comme vous les feriez défiler vous-même.
+
+<details>
+<summary><b>Ce qu'il faut avant de commencer</b> : cliquez pour ouvrir</summary>
+
+- **Claude Code**, à installer depuis https://claude.com/claude-code. Il faut un abonnement Claude
+  payant (Pro ou supérieur) ou un compte API Anthropic. L'application de bureau et la version
+  terminal conviennent toutes les deux.
+- **Le dossier du projet**, téléchargé comme indiqué dans le guide de déchiffrement ci-dessus.
+- **Des vidéos lisibles.** Si votre voiture chiffre ses enregistrements (dossier `EncryptedClips`
+  sur la clé), déchiffrez-les d'abord avec l'outil de déchiffrement. Claude trie alors les copies
+  déchiffrées dans `TeslaCam_decrypted`.
+- **Deux petits outils** qui lisent les vidéos : `ffmpeg` et le paquet Python `pillow`. Inutile de
+  les installer à l'avance : Claude vérifie leur présence au départ et vous indique exactement quoi
+  installer sur votre système s'il en manque un.
+
+</details>
+
+<details>
+<summary><b>Comment se déroule le tri, étape par étape</b> : cliquez pour ouvrir</summary>
+
+**1. Vous lancez le tri.** Branchez la clé Tesla sur l'ordinateur, ouvrez Claude Code dans le
+dossier du projet (dans l'application de bureau, choisissez ce dossier ; dans un terminal, placez-vous
+dedans et tapez `claude`), puis écrivez :
 
 > Lis PROMPT.md et fais le tri.
 
-Le résultat est rangé dans un dossier `Tri/` :
+À partir de là, Claude fait le travail et vous dit ce qu'il fait. Vous pouvez suivre ou le laisser
+tourner.
 
-- `evenements/<date>_<nom_de_l_evenement>/` : un dossier par événement, avec seulement les
-  caméras et les minutes utiles, plus un `description.txt` qui indique ce qui se passe, à quelle
-  heure et sur quelle caméra. Les cas incertains sont gardés aussi, avec un nom qui commence par
-  `doute_`.
-- `a_supprimer/` : tout le reste, avec un `note.txt` qui explique pourquoi. Rien n'est effacé
-  sans votre accord.
+**2. Claude vérifie tout d'abord.** Il trouve la clé, vérifie que les vidéos sont lisibles (si elles
+sont chiffrées, il s'arrête et vous demande de les déchiffrer), que `ffmpeg` et `pillow` sont
+installés et qu'il y a assez de place, et vous demande quoi faire si un tri précédent existe déjà. Il
+ne regarde que `SavedClips`, les enregistrements sauvegardés avec le bouton ou le klaxon.
 
-L'analyse se fait en deux passes :
+**3. Première passe : les instants qui précèdent chaque appui.** Pour chaque enregistrement
+sauvegardé, Claude prépare des planches d'images : une image toutes les 5 secondes des six caméras,
+sur les 2 min 30 qui précèdent l'appui. Plusieurs agents assistants examinent ces planches en
+parallèle, en commençant par les dernières secondes. Quand un moment paraît suspect, ils zooment avec
+une image toutes les 2 secondes. Pour chaque enregistrement, ils notent s'il y a un événement, ce qui
+se passe, à quelle heure et quelles caméras le montrent. Pendant cette analyse, rien n'est modifié
+sur la clé.
 
-1. Des planches d'images des six caméras sur les 2 min 30 qui précèdent chaque appui.
-2. Pour les séquences sans résultat, la caméra avant sur toute la vidéo. Le bouton est souvent
-   appuyé tard, parfois plusieurs minutes après l'événement.
+**4. Rangement des premiers résultats.** Claude fait d'abord un essai à blanc pour vérifier que
+chaque fichier ira au bon endroit, puis range pour de bon :
+
+- événement trouvé : les caméras et les minutes qui le montrent vont dans
+  `Tri/evenements/<date>_<nom>/`, avec un `description.txt` ; le reste de l'enregistrement va dans
+  `Tri/a_supprimer/` ;
+- rien trouvé : tout l'enregistrement va dans `Tri/a_verifier/` pour la deuxième passe.
+
+Les fichiers sont déplacés, pas copiés : cela ne prend pas de place en plus.
+
+**5. Deuxième passe : la vidéo entière.** Le bouton est souvent appuyé tard, parfois plusieurs
+minutes après l'événement. Pour chaque enregistrement resté dans `a_verifier`, Claude parcourt la
+caméra avant sur les dix minutes, une image toutes les 2 secondes, et zoome sur les six caméras autour
+de chaque moment suspect.
+
+- événement trouvé : rangé dans `Tri/evenements/` comme à l'étape 4. Si Claude n'est pas sûr, le nom
+  du dossier commence par `doute_` pour que vous le vérifiiez vous-même ;
+- toujours rien : tout l'enregistrement va dans `Tri/a_supprimer/`, avec un `note.txt` qui explique
+  ce qui a été regardé.
+
+**6. Pendant le travail**, Claude affiche des barres de progression et vous donne régulièrement le
+nombre d'événements et de doutes trouvés.
+
+**7. À la fin**, Claude présente un tableau récapitulatif (nombre et taille des dossiers gardés et
+mis de côté, événements nets et doutes, place libre sur la clé) et quelques exemples marquants. Il
+vous demande ensuite si vous voulez vider `a_supprimer`, et ne fait rien tant que vous n'avez pas dit
+oui.
+
+**8. À vous de vérifier.** Regardez les dossiers `doute_`, parcourez les notes de `a_supprimer`, et
+récupérez ce que vous voulez garder. Supprimez ensuite `a_supprimer` vous-même, ou demandez-le
+à Claude.
+
+</details>
+
+<details>
+<summary><b>À quoi ressemble le résultat</b> : cliquez pour ouvrir</summary>
+
+Le dossier `Tri` est créé sur la clé, ou dans `TeslaCam_decrypted` si vous avez d'abord déchiffré
+les vidéos.
+
+```
+Tri/
+├── evenements/
+│   ├── 2026-01-15_scooter_double_par_la_droite/
+│   │   ├── 2026-01-15_08-29-41-front.mp4
+│   │   ├── 2026-01-15_08-29-41-right_repeater.mp4
+│   │   ├── description.txt      ce qui se passe, à quelle heure, sur quelle caméra
+│   │   ├── event.json
+│   │   └── thumb.png
+│   └── 2026-01-16_doute_voiture_freine_brusquement/
+│       └── ...                  incertain : à regarder
+└── a_supprimer/
+    ├── 2026-01-15_08-30-12/     les caméras et minutes inutiles
+    └── 2026-01-16_22-10-27/
+        ├── ...
+        └── note.txt             pourquoi rien n'a été gardé
+```
+
+</details>
+
+**Bon à savoir**
+
+- Trier une clé pleine représente des milliers d'images à analyser. Cela peut prendre quelques heures
+  et utiliser une bonne partie du quota de votre abonnement Claude.
+- Pour analyser les vidéos, Claude Code envoie des images extraites de vos vidéos à Anthropic. Voir
+  [Sécurité et confidentialité](#sécurité-et-confidentialité) plus bas.
 
 ### Sécurité et confidentialité
 
@@ -283,12 +823,11 @@ que le paquet Python `cryptography`.
 | Vos vidéos | Nulle part. Elles sont déchiffrées sur votre ordinateur. |
 | Votre jeton | Uniquement chez Tesla, pour demander les clés. Jamais affiché, jamais écrit sur le disque, et absent de l'historique du terminal. |
 | L'identifiant et les informations de propriété de chaque clip (VIN, numéro de clé, horodatage, clé emballée, clé publique) | Uniquement chez Tesla. Elles figurent déjà dans l'en-tête de chaque fichier, et Tesla en a besoin pour renvoyer la clé. |
-| Votre mot de passe Tesla | Jamais demandé. La connexion se fait sur le site de Tesla. |
+| Votre mot de passe Tesla | Jamais demandé par l'outil. La connexion se fait sur le site de Tesla. |
 
 Autres garanties :
+
 - La clé USB est seulement lue. Les copies déchiffrées sont écrites dans un autre dossier.
-- Avant de se servir du jeton, l'outil le décode sur place et affiche ce qu'il autorise. S'il
-  permet de commander la voiture, l'outil demande confirmation.
 - Une mauvaise clé est détectée grâce à l'en-tête MP4, et une interruption ne laisse aucun
   fichier à moitié écrit.
 
@@ -302,7 +841,9 @@ déchiffrement, lui, n'utilise pas du tout Claude.
 - Seules les vidéos `.mp4` sont déchiffrées. Les petits fichiers `event.json` et `thumb.png`
   utilisent une variante non documentée du format et sont copiés tels quels. L'heure de
   l'événement se lit dans le nom du dossier.
-- Testé uniquement sous Linux.
+- Le déchiffrement a été testé sous Linux. Windows et macOS utilisent le même code et sont pris
+  en charge, mais n'ont pas encore été testés sur de vrais ordinateurs. Si quelque chose ne
+  fonctionne pas, [signalez-le ici](https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/issues).
 - Projet non officiel, sans lien avec Tesla. À utiliser uniquement sur ses propres enregistrements.
 
 ### Crédits et licence

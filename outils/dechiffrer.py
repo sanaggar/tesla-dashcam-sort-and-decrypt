@@ -2,12 +2,19 @@
 """Batch-decrypt encrypted Tesla dashcam clips (firmware 2026.20+).
 
 Usage:
-    python3 -I dechiffrer.py <drive_dir> <output_dir> [--test] [--workers N]
+    python3 -I dechiffrer.py [drive_dir] [output_dir] [--test] [--workers N]
 
-  <drive_dir>   e.g. /media/$USER/TESLADRIVE/TeslaCam   (read only, never modified)
-  <output_dir>  e.g. ~/TeslaCam_decrypted                (mirrors the drive's layout)
+  drive_dir     the drive's TeslaCam folder, read only and never modified.
+                Optional: when omitted, the plugged-in Tesla drive is found
+                automatically (Windows drive letters, /Volumes on macOS,
+                /media and /run/media on Linux).
+  output_dir    where the decrypted copies go, mirroring the drive's layout.
+                Optional: defaults to a "TeslaCam_decrypted" folder in the
+                user's home folder.
   --test        read the headers and count the files, without contacting Tesla
                 or writing anything
+
+Works on Linux, macOS and Windows with Python 3.9+ and the "cryptography" package.
 
 The Tesla token is prompted for at start-up (hidden input) or read from the
 TESLA_TOKEN environment variable. It is never printed or written to disk, and it
@@ -29,10 +36,25 @@ MIT license, reviewed at commit 6c1a4b0):
 
 User-facing messages are shown in English, then French.
 """
-import argparse, base64, concurrent.futures as cf, getpass, hashlib, json, os, shutil
-import struct, sys, tempfile, threading, time, urllib.error, urllib.request
+import argparse, base64, concurrent.futures as cf, getpass, glob, hashlib, json, os, shutil
+import ssl, string, struct, sys, tempfile, threading, time, urllib.error, urllib.request
 
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+if sys.version_info < (3, 9):
+    sys.exit("Python 3.9 or later is required. / Python 3.9 ou plus récent est nécessaire.")
+
+try:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+except ImportError:
+    sys.exit("The 'cryptography' package is missing. Install it with:\n"
+             "Le paquet 'cryptography' est manquant. Installez-le avec :\n"
+             f"    {os.path.basename(sys.executable)} -m pip install cryptography")
+
+# Never crash on a console that cannot show some characters (e.g. the progress bar).
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 API = "https://dashcam.tesla.com"  # hard-coded: the token is never sent anywhere else
 BATCH_PATH = "/api/1/decrypt/batch"
@@ -162,6 +184,13 @@ def fetch_keys(token, batch):
             if e.code != 429 and e.code < 500:
                 break
         except (urllib.error.URLError, TimeoutError) as e:
+            if isinstance(getattr(e, "reason", None), ssl.SSLCertVerificationError):
+                raise RuntimeError(
+                    "Python cannot check Tesla's HTTPS certificate. On macOS, open the Python folder in "
+                    "Applications and double-click 'Install Certificates.command', then try again. / "
+                    "Python ne parvient pas à vérifier le certificat HTTPS de Tesla. Sur Mac, ouvrez le "
+                    "dossier Python dans Applications et double-cliquez sur 'Install Certificates.command', "
+                    "puis réessayez.")
             last = str(e)
     raise RuntimeError(f"key request failed / échec de la demande de clés: {last}")
 
@@ -191,17 +220,64 @@ def describe_token(token):
             sys.exit("Stopped. / Arrêt demandé.")
 
 
+# ---------------------------------------------------------------- drive detection
+def find_drives(system=None, isdir=os.path.isdir, globber=glob.glob, user=None):
+    """Return the TeslaCam folders of the plugged-in drives, for the given OS."""
+    system = system or ("windows" if os.name == "nt" else "mac" if sys.platform == "darwin" else "linux")
+    if system == "windows":
+        cands = [f"{letter}:\\TeslaCam" for letter in string.ascii_uppercase[2:]]
+        return [c for c in cands if isdir(c)]
+    if system == "mac":
+        pats = ["/Volumes/*/TeslaCam"]
+    else:
+        user = user or os.environ.get("USER") or os.environ.get("LOGNAME") or "*"
+        pats = [f"/media/{user}/*/TeslaCam", f"/run/media/{user}/*/TeslaCam", "/media/*/TeslaCam", "/mnt/*/TeslaCam"]
+    found = []
+    for pat in pats:
+        for c in sorted(globber(pat)):
+            if isdir(c) and c not in found:
+                found.append(c)
+    return found
+
+
+def choose_drive():
+    """Find the Tesla drive automatically, asking only when there are several."""
+    drives = find_drives()
+    if not drives:
+        sys.exit("No Tesla drive found (no 'TeslaCam' folder on the plugged-in drives). Plug in the USB drive, "
+                 "wait a few seconds and try again, or give the TeslaCam folder path after the command.\n"
+                 "Aucune clé Tesla trouvée (pas de dossier 'TeslaCam' sur les clés branchées). Branchez la clé, "
+                 "attendez quelques secondes et réessayez, ou indiquez le chemin du dossier TeslaCam après la commande.")
+    if len(drives) == 1:
+        return drives[0]
+    print("Several Tesla drives found. / Plusieurs clés Tesla trouvées :")
+    for i, d in enumerate(drives, 1):
+        print(f"  {i}. {d}")
+    while True:
+        choice = input("Which one? Type its number, then Enter. / Laquelle ? Tapez son numéro, puis Entrée : ").strip()
+        if choice.isdigit() and 1 <= int(choice) <= len(drives):
+            return drives[int(choice) - 1]
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="Batch-decrypt Tesla dashcam clips from a USB drive. / "
                                  "Déchiffre en lot les clips dashcam Tesla d'une clé USB.")
-    ap.add_argument("source")
-    ap.add_argument("sortie")
+    ap.add_argument("source", nargs="?", help="the drive's TeslaCam folder (found automatically if omitted) / "
+                    "le dossier TeslaCam de la clé (trouvé automatiquement s'il est omis)")
+    ap.add_argument("sortie", nargs="?", help="output folder (default: TeslaCam_decrypted in your home folder) / "
+                    "dossier de sortie (par défaut : TeslaCam_decrypted dans votre dossier personnel)")
     ap.add_argument("--test", action="store_true", help="dry run: contact no one, write nothing / essai à blanc : ne contacte personne, n'écrit rien")
     ap.add_argument("--workers", type=int, default=6)
     a = ap.parse_args()
-    src_root = os.path.abspath(a.source)
-    out_root = os.path.abspath(os.path.expanduser(a.sortie))
+    src_root = os.path.abspath(os.path.expanduser(a.source)) if a.source else choose_drive()
+    if not os.path.isdir(src_root):
+        sys.exit(f"Folder not found / dossier introuvable: {src_root}")
+    if os.path.basename(src_root.rstrip("\\/")) != "TeslaCam" and os.path.isdir(os.path.join(src_root, "TeslaCam")):
+        src_root = os.path.join(src_root, "TeslaCam")  # the drive root was given (e.g. E: on Windows)
+    out_root = os.path.abspath(os.path.expanduser(a.sortie or os.path.join("~", "TeslaCam_decrypted")))
+    print(f"Tesla drive / clé Tesla : {src_root}")
+    print(f"Output / sortie         : {out_root}")
     if out_root == src_root or out_root.startswith(src_root + os.sep):
         sys.exit("The output folder must be outside the drive. / Le dossier de sortie doit être en dehors de la clé.")
 
@@ -255,9 +331,10 @@ def main():
     # 2. token (never printed or written)
     token = os.environ.get("TESLA_TOKEN") or getpass.getpass("Paste your Tesla token (hidden input), then press Enter.\n"
                                                           "Collez votre jeton Tesla (saisie masquée), puis appuyez sur Entrée.\n> ")
-    token = token.strip()
-    if token.lower().startswith("bearer "):
-        token = token[7:].strip()
+    token = token.strip().strip('"').strip()
+    for prefix in ("authorization:", "bearer "):  # accept the whole copied header line too
+        if token.lower().startswith(prefix):
+            token = token[len(prefix):].strip()
     if not token:
         sys.exit("No token. / Pas de jeton.")
     describe_token(token)

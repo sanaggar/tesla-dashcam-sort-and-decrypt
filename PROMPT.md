@@ -6,8 +6,9 @@
 
 ---
 
-Ma clé USB Tesla (dashcam) est branchée sur cet ordinateur (Linux), en général montée dans
-`/media/$USER/TESLADRIVE` (vérifie avec `ls /media/$USER` ; s'il y a plusieurs clés, demande-moi laquelle).
+Ma clé USB Tesla (dashcam) est branchée sur cet ordinateur. Trouve-la : c'est le volume qui contient
+un dossier `TeslaCam` (Linux : `/media/$USER/…` ou `/run/media/$USER/…` ; macOS : `/Volumes/…` ;
+Windows : une lettre de lecteur comme `E:\`). S'il y a plusieurs clés, demande-moi laquelle.
 Je veux que tu regardes les vidéos, que tu gardes seulement celles qui montrent un événement, et que
 tu ranges tout. Les outils et consignes déjà au point sont dans le dossier `outils/` à côté de ce fichier.
 
@@ -31,7 +32,7 @@ tu ranges tout. Les outils et consignes déjà au point sont dans le dossier `ou
   événements, le deuxième reçoit une copie (vérifie la place libre avant : `df -h`).
 - Si les vidéos sont chiffrées (ffprobe dit « moov atom not found », ou elles sont dans `EncryptedClips`),
   arrête-toi et dis-le moi : il faut d'abord les déchiffrer, soit avec `outils/dechiffrer.py`
-  (voir `DECHIFFRER.md`, c'est moi qui fournis le jeton), soit dans la voiture
+  (voir le README, c'est moi qui fournis le jeton), soit dans la voiture
   (Caméra embarquée → sélectionner les clips → cadenas). Ne manipule jamais mon jeton Tesla toi-même.
 
 ## Méthode (celle qui a marché)
@@ -40,9 +41,11 @@ Copie d'abord `outils/*` dans ton scratchpad. Dans les deux fichiers de consigne
 `<TRAVAIL>` (ton scratchpad), `<OUTILS>` (où sont les scripts) et `<CLE>` (racine de la clé).
 Les scripts de rangement lisent des variables d'environnement : `TRI_TRAVAIL` (obligatoire,
 = ton scratchpad), `TRI_CLE` (racine de la clé), et au besoin `TRI_SOURCE` / `TRI_DEST`.
-Si les vidéos ont été déchiffrées sur le disque (voir DECHIFFRER.md), travaille sur ce dossier-là :
+Si les vidéos ont été déchiffrées sur le disque (par défaut dans `TeslaCam_decrypted`, dans mon dossier
+personnel ; voir le README), travaille sur ce dossier-là :
 `TRI_SOURCE=<sortie>/EncryptedClips/SavedClips` et `TRI_DEST=<sortie>/Tri`.
-Prérequis : ffmpeg/ffprobe et Python PIL. Adapte le nombre de tâches parallèles au nombre de cœurs (`nproc`).
+Prérequis : ffmpeg/ffprobe et Python PIL. Adapte le nombre de tâches parallèles au nombre de cœurs du processeur.
+Sous Windows ou macOS, adapte les commandes au système (chemins, `python` ou `python3`).
 Si le shell est zsh, il ne découpe pas les variables non quotées : utilise des tableaux.
 
 **Passe 1 — les 2 min 30 avant l'appui (rapide, trouve ~30 % des événements)**
