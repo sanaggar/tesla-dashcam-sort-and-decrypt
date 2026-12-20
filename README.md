@@ -39,9 +39,7 @@ The decryption tool works on its own. You do not need Claude Code to use it.
 - a web browser: Chrome or Edge recommended;
 - the email and password of the Tesla account linked to the car;
 - the car's USB drive;
-- free space on the computer at least equal to the size of the videos on the drive. That is
-  never more than the drive's capacity, for example 128 GB for the drive supplied with the car
-  if it is full, and often much less. The tool checks this for you before starting.
+- as much free space as the drive's videos, on the computer or an external drive.
 
 The first time, setup takes about 10 minutes. Decrypting then takes from a few minutes to
 one or two hours for a large, full drive, and you can leave the computer alone during that time.
@@ -263,6 +261,11 @@ You can also choose the folders yourself:
   allows. If it could also control the car, the tool stops and asks for confirmation.
 - If the decryption stops (computer asleep, drive unplugged, token expired), run the same
   command again with a new token: videos already decrypted are skipped.
+- **Not enough space on the computer, or you would rather keep the videos elsewhere?** Plug in
+  an external drive or a USB drive before starting. The tool then lists the computer and each
+  plugged-in disk with its free space, and you type the number of your choice. The videos go to
+  a `TeslaCam_decrypted` folder on that disk. The Tesla drive is never offered, and a disk that
+  is read only or too small cannot be chosen. Nothing already on the disk is changed or deleted.
 - To stop encrypting future recordings, go to **Controls > Safety > Encrypt Dashcam
   Recordings** in the car.
 
@@ -463,9 +466,7 @@ L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire po
 - un navigateur web : Chrome ou Edge conseillés ;
 - l'adresse e-mail et le mot de passe du compte Tesla associé à la voiture ;
 - la clé USB de la voiture ;
-- de la place libre sur l'ordinateur, au moins autant que la taille des vidéos de la clé.
-  C'est au plus la capacité de la clé, par exemple 128 Go pour la clé fournie avec la voiture
-  si elle est pleine, et souvent bien moins. L'outil le vérifie avant de commencer.
+- autant de place libre que les vidéos de la clé, sur l'ordinateur ou un disque externe.
 
 La première fois, l'installation prend une dizaine de minutes. Le déchiffrement prend ensuite de
 quelques minutes à une ou deux heures pour une grosse clé pleine, sans rien avoir à faire pendant ce temps.
@@ -700,6 +701,12 @@ Vous pouvez aussi choisir les dossiers vous-même :
   aussi de commander la voiture, l'outil s'arrête et demande confirmation.
 - Si le déchiffrement s'arrête (ordinateur en veille, clé débranchée, jeton expiré), relancez la
   même commande avec un nouveau jeton : les vidéos déjà déchiffrées sont sautées.
+- **Pas assez de place sur l'ordinateur, ou vous préférez garder les vidéos ailleurs ?** Branchez
+  un disque externe ou une clé USB avant de lancer l'outil. Il affiche alors l'ordinateur et
+  chaque disque branché avec sa place libre, et vous tapez le numéro de votre choix. Les vidéos
+  vont dans un dossier `TeslaCam_decrypted` sur ce disque. La clé Tesla n'est jamais proposée, et
+  un disque en lecture seule ou trop petit ne peut pas être choisi. Rien de ce qui se trouve déjà
+  sur le disque n'est modifié ni supprimé.
 - Pour ne plus chiffrer les prochains enregistrements, dans la voiture : **Contrôles >
   Sécurité > Chiffrer les enregistrements de la caméra embarquée**.
 

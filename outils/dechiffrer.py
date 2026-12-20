@@ -9,8 +9,10 @@ Usage:
                 automatically (Windows drive letters, /Volumes on macOS,
                 /media and /run/media on Linux).
   output_dir    where the decrypted copies go, mirroring the drive's layout.
-                Optional: defaults to a "TeslaCam_decrypted" folder in the
-                user's home folder.
+                Optional: when omitted, the copies go to a "TeslaCam_decrypted"
+                folder in the user's home folder. If an external drive or another
+                USB drive is plugged in, the tool lists the choices with their free
+                space and asks which one to use (the Tesla drive is never offered).
   --test        read the headers and count the files, without contacting Tesla
                 or writing anything
 
@@ -259,6 +261,274 @@ def choose_drive():
             return drives[int(choice) - 1]
 
 
+# ---------------------------------------------------------------- output choice
+OUT_NAME = "TeslaCam_decrypted"
+# Windows drive types (GetDriveTypeW): only local disks are offered, never CD/DVD or network drives.
+DRIVE_REMOVABLE, DRIVE_FIXED = 2, 3
+
+
+def windows_disks():
+    """Roots of the local disks (fixed or removable) that have a volume, e.g. ['C:\\', 'E:\\']."""
+    import ctypes
+    k = ctypes.windll.kernel32
+    old = k.SetErrorMode(1)  # SEM_FAILCRITICALERRORS: no "insert a disk" pop-up for an empty card reader
+    try:
+        mask, roots = k.GetLogicalDrives(), []
+        for i, letter in enumerate(string.ascii_uppercase):
+            root = f"{letter}:\\"
+            if mask >> i & 1 and k.GetDriveTypeW(root) in (DRIVE_REMOVABLE, DRIVE_FIXED) and os.path.isdir(root):
+                roots.append(root)
+        return roots
+    finally:
+        k.SetErrorMode(old)
+
+
+def windows_label(root):
+    """Volume name of a Windows disk, or '' if it has none."""
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(261)
+        if ctypes.windll.kernel32.GetVolumeInformationW(root, buf, 261, None, None, None, None, 0):
+            return buf.value
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
+# File systems never offered: network shares, CD/DVD images, read-only system images.
+SKIP_FS = {"nfs", "nfs4", "cifs", "smb3", "smbfs", "afpfs", "webdav", "davfs", "fuse.sshfs", "sshfs",
+           "fuse.rclone", "9p", "ceph", "glusterfs", "iso9660", "udf", "cd9660", "squashfs", "cvmfs"}
+
+
+def mount_types(system=None):
+    """{mount point: file system type} on macOS and Linux, {} if unknown."""
+    system = system or ("windows" if os.name == "nt" else "mac" if sys.platform == "darwin" else "linux")
+    types = {}
+    try:
+        if system == "linux":
+            with open("/proc/self/mounts") as f:
+                for line in f:
+                    parts = line.split()
+                    if len(parts) >= 3:
+                        mp = parts[1].replace("\\040", " ").replace("\\011", "\t").replace("\\134", "\\")
+                        types[mp] = parts[2]
+        elif system == "mac":
+            import re, subprocess
+            out = subprocess.run(["/sbin/mount"], capture_output=True, text=True, timeout=10).stdout
+            for line in out.splitlines():
+                m = re.search(r" on (.+) \(([\w.]+)", line)
+                if m:
+                    types[m.group(1)] = m.group(2)
+    except Exception:  # noqa: BLE001
+        pass
+    return types
+
+
+def find_disks(system=None, globber=glob.glob, ismount=os.path.ismount, user=None, fstypes=None):
+    """Return (root, name) for each mounted disk other than the system's own folders."""
+    system = system or ("windows" if os.name == "nt" else "mac" if sys.platform == "darwin" else "linux")
+    if system == "windows":
+        out = []
+        for root in windows_disks():
+            label = windows_label(root)
+            out.append((root, f"{root[:2]} {label}".strip()))
+        return out
+    if system == "mac":
+        pats = ["/Volumes/*"]
+    else:
+        user = user or os.environ.get("USER") or os.environ.get("LOGNAME") or "*"
+        pats = [f"/media/{user}/*", f"/run/media/{user}/*", "/media/*", "/mnt/*"]
+    out = []
+    for pat in pats:
+        for c in sorted(globber(pat)):
+            # only real mount points: skips /media/<user> itself, empty /mnt folders and
+            # macOS's "Macintosh HD" link to the system disk
+            if ismount(c) and c not in [r for r, _ in out]:
+                out.append((c, os.path.basename(c.rstrip("\\/")) or c))
+    fstypes = mount_types(system) if fstypes is None else fstypes
+    return [(r, n) for r, n in out if fstypes.get(r, "").lower() not in SKIP_FS]
+
+
+def device_of(path, stat=os.stat):
+    """Device id of the disk that holds path (or its nearest existing parent), None if unknown."""
+    path = os.path.abspath(path)
+    while not os.path.exists(path):
+        parent = os.path.dirname(path)
+        if parent == path:
+            return None
+        path = parent
+    try:
+        return stat(path).st_dev
+    except OSError:
+        return None
+
+
+def mount_root(path, ismount=os.path.ismount):
+    """The mount point (disk root) that holds path or its nearest existing parent."""
+    path = os.path.abspath(path)
+    while not os.path.exists(path):
+        path = os.path.dirname(path)
+    while not ismount(path):
+        parent = os.path.dirname(path)
+        if parent == path:
+            break
+        path = parent
+    return path
+
+
+DISK_FOLDERS = ("/Volumes", "/media", "/run/media", "/mnt")
+
+
+def output_problem(out_root, src_root, home=None, ismount=os.path.ismount, stat=os.stat):
+    """Why an output folder given on the command line cannot be used, or None."""
+    home = home or os.path.expanduser("~")
+    out = os.path.abspath(out_root)
+    if device_of(out, stat) is None:
+        return "drive not found / disque introuvable"
+    root = mount_root(out, ismount)
+    # a folder under /Volumes, /media or /mnt whose disk is not mounted: writing there would
+    # silently fill the computer's own disk instead
+    if os.name != "nt" and any(out == c or out.startswith(c + "/") for c in DISK_FOLDERS) \
+            and not any(root == c or root.startswith(c + "/") for c in DISK_FOLDERS):
+        return "disk not plugged in / disque non branché"
+    src_dev = device_of(src_root, stat)
+    if src_dev is not None and src_dev != device_of(home, stat) and device_of(out, stat) == src_dev:
+        return "on the Tesla drive / sur la clé Tesla"
+    if device_of(root, stat) != device_of(home, stat) and os.path.isdir(os.path.join(root, "TeslaCam")):
+        return "on another Tesla drive / sur une autre clé Tesla"
+    return None
+
+
+def is_time_machine(root):
+    """Time Machine backup disk, old (HFS+) or new (APFS) layout."""
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return False
+    import re
+    return "Backups.backupdb" in names or os.path.basename(root.rstrip("/")).startswith("Backups of ") \
+        or any(re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{6}\.(backup|previous|inprogress)", n) for n in names)
+
+
+def can_write(folder, dry=False):
+    """True if a file can be created in folder. The test file is removed at once.
+    In a dry run nothing is written, so only the permissions are checked."""
+    if dry:
+        return os.access(folder, os.W_OK)
+    try:
+        fd, p = tempfile.mkstemp(prefix=".tesla-decrypt-write-test-", dir=folder)
+        os.close(fd)
+        os.remove(p)
+        return True
+    except OSError:
+        return False
+
+
+def space_needed(out_root, todo, copies):
+    """Bytes still to write into out_root, and the number of videos already there."""
+    need, done = 0, 0
+    for h in todo:
+        if os.path.exists(os.path.join(out_root, h["rel"])):
+            done += 1
+        else:
+            need += h["size"]
+    for p, rel, size in copies:
+        if not os.path.exists(os.path.join(out_root, rel)):
+            need += size
+    return need, done
+
+
+def list_destinations(src_root, todo, copies, disks=None, home=None,
+                      stat=os.stat, usage=shutil.disk_usage, writable=can_write):
+    """The computer, then every other plugged-in disk, each with its free space and
+    whether it can be used. The Tesla drive and the computer's own disks are left out."""
+    home = home or os.path.expanduser("~")
+    disks = find_disks() if disks is None else disks
+    src_dev, home_dev = device_of(src_root, stat), device_of(home, stat)
+    dests, seen = [], set()
+
+    def add(label, base, is_home):
+        out_root = os.path.join(base, OUT_NAME)
+        d = {"label": label, "path": out_root, "home": is_home, "ok": False, "why": "", "free": 0, "need": 0, "done": 0}
+        dests.append(d)
+        try:
+            d["free"] = usage(base).free
+        except OSError:
+            d["why"] = "unreadable / illisible"
+            return
+        d["need"], d["done"] = space_needed(out_root, todo, copies)
+        if not is_home and os.path.isdir(os.path.join(base, "TeslaCam")):
+            d["why"] = "Tesla drive / clé Tesla"
+        elif not is_home and is_time_machine(base):
+            d["why"] = "Time Machine backup / sauvegarde Time Machine"
+        elif not writable(out_root if os.path.isdir(out_root) else base, True):  # permissions only: nothing written
+            d["why"] = "read only / lecture seule"
+        elif d["free"] < d["need"] * 1.05:
+            d["why"] = "not enough space / pas assez de place"
+        else:
+            d["ok"] = True
+
+    add("This computer / Cet ordinateur", home, True)
+    for root, name in disks:
+        dev = device_of(root, stat)
+        if dev is None or dev in (src_dev, home_dev) or dev in seen:
+            continue  # the Tesla drive itself, the computer's own disk, or a disk already listed
+        seen.add(dev)
+        add(f"Disk / Disque {name}", root, False)
+    return dests
+
+
+def show_destinations(dests):
+    for i, d in enumerate(dests, 1):
+        mark = "OK" if d["ok"] else "X  " + d["why"]
+        resume = f" | {d['done']} already done / déjà faits" if d["done"] else ""
+        print(f"  {i}. {d['label']} — {d['free']/1e9:.0f} GB free / Go libres, "
+              f"{d['need']/1e9:.0f} GB needed / Go nécessaires{resume} — {mark}")
+        print(f"     {d['path']}")
+
+
+def no_space_message(need):
+    gb = max(1, round(need * 1.05 / 1e9 + 0.5))
+    return (f"Not enough space. Free up space, or plug in an external drive (or a USB drive) with at least "
+            f"{gb} GB free and run the same command again: the tool will offer to use it.\n"
+            f"Pas assez de place. Libérez de la place, ou branchez un disque externe (ou une clé USB) avec au "
+            f"moins {gb} Go libres et relancez la même commande : l'outil vous proposera de l'utiliser.")
+
+
+def choose_output(dests, ask=input, probe=can_write):
+    """Pick the output folder. Without any other disk plugged in, use the computer
+    without asking (as before); otherwise list the choices and ask."""
+    home = dests[0]
+    if len(dests) == 1:
+        if not home["ok"]:
+            show_destinations(dests)
+            sys.exit(no_space_message(home["need"]))
+        return home["path"]
+
+    def usable(d):
+        base = d["path"] if os.path.isdir(d["path"]) else os.path.dirname(d["path"])
+        if probe(base):
+            return True
+        print("Cannot write to this disk (read only?). / Impossible d'écrire sur ce disque (lecture seule ?).")
+        d["ok"], d["why"] = False, "read only / lecture seule"
+        return False
+    print("Where should the decrypted videos go? / Où mettre les vidéos déchiffrées ?")
+    show_destinations(dests)
+    if not any(d["ok"] for d in dests):
+        sys.exit(no_space_message(min(d["need"] for d in dests)))
+    while True:
+        c = ask("Type a number, then Enter. / Tapez un numéro, puis Entrée : ").strip()
+        if c.isdigit() and 1 <= int(c) <= len(dests):
+            d = dests[int(c) - 1]
+            if d["ok"] and usable(d):
+                return d["path"]
+            if not any(x["ok"] for x in dests):
+                sys.exit(no_space_message(min(x["need"] for x in dests)))
+            if not d["ok"] and d["why"] == "read only / lecture seule":
+                continue
+            print(f"This choice cannot be used ({d['why']}). / Ce choix n'est pas utilisable ({d['why']}).")
+
+
 # ---------------------------------------------------------------- decryption loop
 def submit_all(ex, futs, pending, token, work, lock, st, echecs, workers):
     """Ask Tesla for the keys batch by batch and queue the decryption of each file."""
@@ -328,39 +598,59 @@ def main():
         sys.exit(f"Folder not found / dossier introuvable: {src_root}")
     if os.path.basename(src_root.rstrip("\\/")) != "TeslaCam" and os.path.isdir(os.path.join(src_root, "TeslaCam")):
         src_root = os.path.join(src_root, "TeslaCam")  # the drive root was given (e.g. E: on Windows)
-    out_root = os.path.abspath(os.path.expanduser(a.sortie or os.path.join("~", "TeslaCam_decrypted")))
     print(f"Tesla drive / clé Tesla : {src_root}")
-    print(f"Output / sortie         : {out_root}")
-    if out_root == src_root or out_root.startswith(src_root + os.sep):
-        sys.exit("The output folder must be outside the drive. / Le dossier de sortie doit être en dehors de la clé.")
+    out_root = None
+    if a.sortie:
+        out_root = os.path.abspath(os.path.expanduser(a.sortie))
+        if out_root == src_root or out_root.startswith(src_root + os.sep):
+            sys.exit("The output folder must be outside the drive. / Le dossier de sortie doit être en dehors de la clé.")
+        why = output_problem(out_root, src_root)
+        if why:
+            sys.exit(f"This output folder cannot be used ({why}): {out_root}\n"
+                     f"Ce dossier de sortie n'est pas utilisable ({why}) : {out_root}")
 
-    # 1. inventory
-    todo, copies, deja, erreurs = [], [], 0, []
+    # 1. inventory (the drive is only read)
+    allenc, allcopies, erreurs = [], [], []
     for root, _, files in os.walk(src_root):
         for f in sorted(files):
             p = os.path.join(root, f)
             if not os.path.isfile(p) or os.path.islink(p):
                 continue
             rel = os.path.relpath(p, src_root)
-            dst = os.path.join(out_root, rel)
             if not f.lower().endswith(".mp4"):
                 # event.json, thumb.png, README: small files use an undocumented variant
                 # of the format, so they are copied as is (the event time is in the folder name)
-                copies.append((p, dst, rel))
+                allcopies.append((p, rel, os.path.getsize(p)))
                 continue
             try:
                 h = read_header(p)
             except NotEncrypted:
-                copies.append((p, dst, rel))
+                allcopies.append((p, rel, os.path.getsize(p)))
                 continue
             except Exception as e:  # noqa: BLE001
                 erreurs.append(f"{rel} : {e}")
                 continue
-            if os.path.exists(dst):
-                deja += 1
-                continue
-            h.update(src=p, dst=dst, rel=rel)
+            h.update(src=p, rel=rel)
+            allenc.append(h)
+
+    # 2. where to write
+    if out_root is None:
+        dests = list_destinations(src_root, allenc, allcopies)
+        if a.test:
+            print("Possible destinations / destinations possibles :")
+            show_destinations(dests)
+            out_root = dests[0]["path"]
+        else:
+            out_root = choose_output(dests)
+    print(f"Output / sortie         : {out_root}")
+    todo, deja = [], 0
+    for h in allenc:
+        h["dst"] = os.path.join(out_root, h["rel"])
+        if os.path.exists(h["dst"]):
+            deja += 1
+        else:
             todo.append(h)
+    copies = [(p, os.path.join(out_root, rel), rel) for p, rel, _ in allcopies]
     total_go = sum(h["size"] for h in todo) / 1e9
     print(f"To decrypt: {len(todo)} ({total_go:.1f} GB) | already done: {deja} | "
           f"other files (copied as is): {len(copies)} | unreadable: {len(erreurs)}")
@@ -377,9 +667,12 @@ def main():
     while not os.path.exists(existing):
         existing = os.path.dirname(existing)
     free = shutil.disk_usage(existing).free
-    if free < total_go * 1e9 * 1.05:
-        sys.exit(f"Not enough space: {free/1e9:.0f} GB free for {total_go:.0f} GB. / "
-                 f"Pas assez de place : {free/1e9:.0f} Go libres pour {total_go:.0f} Go.")
+    need, _ = space_needed(out_root, todo, allcopies)
+    if free < need * 1.05:
+        sys.exit(f"{free/1e9:.0f} GB free for {need/1e9:.0f} GB. / {free/1e9:.0f} Go libres pour {need/1e9:.0f} Go.\n"
+                 + no_space_message(need))
+    if not can_write(existing):
+        sys.exit(f"Cannot write to / impossible d'écrire dans : {existing}")
 
     # 2. token (never printed or written)
     token = os.environ.get("TESLA_TOKEN") or getpass.getpass("Paste your Tesla token (hidden input), then press Enter.\n"
@@ -393,10 +686,14 @@ def main():
     describe_token(token)
 
     os.makedirs(out_root, mode=0o700, exist_ok=True)
-    for p, dst, rel in copies:
-        if not os.path.exists(dst):
-            os.makedirs(os.path.dirname(dst), mode=0o700, exist_ok=True)
-            shutil.copyfile(p, dst)
+    out_dev = device_of(out_root)
+    try:
+        for p, dst, rel in copies:
+            if not os.path.exists(dst):
+                os.makedirs(os.path.dirname(dst), mode=0o700, exist_ok=True)
+                shutil.copyfile(p, dst)
+    except OSError as e:
+        sys.exit(f"Cannot write to the output folder / impossible d'écrire dans le dossier de sortie: {e}")
 
     # 3. fetch keys in batches, decrypt in parallel
     lock = threading.Lock()
@@ -405,19 +702,25 @@ def main():
     t0 = time.time()
 
     def work(h, key):
-        d = os.path.dirname(h["dst"])
-        os.makedirs(d, mode=0o700, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(prefix=".dechiffrage-", dir=d)
-        os.close(fd)
+        tmp = None
         try:
+            if device_of(out_root) != out_dev:
+                raise OSError("output drive unplugged / disque de sortie débranché")
+            d = os.path.dirname(h["dst"])
+            os.makedirs(d, mode=0o700, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(prefix=".dechiffrage-", dir=d)
+            os.close(fd)
             decrypt_file(h["src"], tmp, h, key)
             os.replace(tmp, h["dst"])
             ok, err = True, None
         except Exception as e:  # noqa: BLE001
             ok, err = False, str(e)
         finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
+            try:
+                if tmp and os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:  # e.g. the output drive was unplugged
+                pass
         with lock:
             if ok:
                 st["ok"] += 1
@@ -448,8 +751,12 @@ def main():
           f"en {mins:.0f} min -> {out_root}")
     if echecs:
         log = os.path.join(out_root, "echecs_dechiffrement.txt")
-        with open(log, "w") as f:
-            f.write("\n".join(echecs) + "\n")
+        try:
+            with open(log, "w") as f:
+                f.write("\n".join(echecs) + "\n")
+        except OSError:  # e.g. the output drive is full or was unplugged
+            print("\n".join(echecs[:20]))
+            log = "(not saved / non enregistrée)"
         print(f"Failures are listed in {log} (run the same command again to retry).")
         print(f"Liste des échecs : {log} (relancez la même commande pour réessayer).")
 

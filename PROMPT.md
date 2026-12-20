@@ -46,8 +46,9 @@ Copie d'abord `outils/*` dans ton scratchpad. Dans les deux fichiers de consigne
 `<TRAVAIL>` (ton scratchpad), `<OUTILS>` (où sont les scripts) et `<CLE>` (racine de la clé).
 Les scripts de rangement lisent des variables d'environnement : `TRI_TRAVAIL` (obligatoire,
 = ton scratchpad), `TRI_CLE` (racine de la clé), et au besoin `TRI_SOURCE` / `TRI_DEST`.
-Si les vidéos ont été déchiffrées sur le disque (par défaut dans `TeslaCam_decrypted`, dans mon dossier
-personnel ; voir le README), travaille sur ce dossier-là :
+Si les vidéos ont été déchiffrées (dossier `TeslaCam_decrypted`, dans mon dossier personnel par défaut,
+ou à la racine d'un disque externe si je l'ai choisi ; voir le README), cherche-le à ces endroits,
+demande-moi lequel utiliser s'il y en a plusieurs, et travaille sur ce dossier-là :
 `TRI_SOURCE=<sortie>/EncryptedClips/SavedClips` et `TRI_DEST=<sortie>/Tri`.
 Prérequis : ffmpeg/ffprobe et Python PIL. Adapte le nombre de tâches parallèles au nombre de cœurs du processeur.
 Sous Windows ou macOS, adapte les commandes au système (chemins, `python` ou `python3`).
