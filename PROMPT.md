@@ -27,6 +27,8 @@ tu ranges tout. Les outils et consignes déjà au point sont dans le dossier `ou
     Pour chaque événement : vérifie les 6 caméras et garde **tous les angles** où l'action se voit ;
     si quelqu'un **rôde ou agit autour de la voiture**, garde les 6 caméras ; si l'action dure **plus de 15 s**,
     remonte jusqu'à son début et va jusqu'à sa fin, et garde **tous les clips** qui la couvrent.
+    Si j'ai appuyé plusieurs fois pendant une même scène, ou si un événement suit juste un autre,
+    regroupe-les dans **un seul dossier**.
     Les cas douteux vont aussi ici, avec un nom qui commence par `doute_`.
   - `Tri/a_supprimer/<séquence>/` : tout le reste (caméras/clips inutiles des événements gardés, et les
     séquences où il n'y a rien, avec un `note.txt` qui dit pourquoi).
@@ -70,6 +72,15 @@ Si le shell est zsh, il ne découpe pas les variables non quotées : utilise des
 3. Vérifie la couverture, puis `ranger2.py --dry` puis `ranger2.py` :
    trouvé (y compris `doute_…`) → `Tri/evenements/` ; rien → toute la séquence dans `Tri/a_supprimer/` avec `note.txt`.
 4. Supprime le dossier `a_verifier` vide.
+
+**Regroupement final**
+1. `python3 -I completer.py --dry` puis `python3 -I completer.py` (variables `TRI_TRAVAIL` et `TRI_DEST`) :
+   pour chaque événement, va chercher tous les clips/caméras listés, même s'ils sont dans le dossier
+   d'une séquence voisine ou dans `a_supprimer` (une scène peut être à cheval sur plusieurs dossiers).
+2. `python3 -I fusionner.py --dry` puis `python3 -I fusionner.py` : fusionne en un seul dossier les
+   événements qui partagent un clip ou qui se suivent à moins d'1 min (plusieurs appuis pendant une
+   même scène qui dure, ou un événement juste après un autre). Les descriptions sont mises bout à bout ;
+   les fichiers en double vont dans `Tri/a_supprimer/_doublons/` (rien n'est effacé).
 
 **Pendant le travail :** montre-moi une barre de progression (planches / analyse / rangement) et
 donne-moi régulièrement le compte d'événements trouvés et de doutes.

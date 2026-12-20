@@ -314,6 +314,9 @@ For every event they check all six cameras so that every angle that shows it is 
 the motorway: front, right pillar, right repeater and back). If someone is hanging around the car, all
 six cameras are kept. If the action lasts more than 15 seconds, they go back to where it starts and
 forward to where it ends, and keep every minute in between.
+When you pressed the button several times during one scene, or one event follows another, the
+results are merged into a single folder at the end, even if the footage was spread across several
+recordings.
 During this review, nothing on the drive is changed.
 
 **4. Filing the first results.** Claude first does a dry run to check that every file will go to
@@ -750,6 +753,9 @@ Pour chaque événement, ils vérifient les six caméras pour garder tous les an
 (pour un accident sur l'autoroute : avant, montant droit, rétro droit et arrière). Si quelqu'un rôde
 autour de la voiture, les six caméras sont gardées. Si l'action dure plus de 15 secondes, ils remontent
 jusqu'à son début et vont jusqu'à sa fin, et gardent toutes les minutes entre les deux.
+Si vous avez appuyé plusieurs fois pendant une même scène, ou si un événement en suit un autre,
+tout est regroupé à la fin dans un seul dossier, même si les vidéos étaient réparties sur plusieurs
+enregistrements.
 
 **4. Rangement des premiers résultats.** Claude fait d'abord un essai à blanc pour vérifier que
 chaque fichier ira au bon endroit, puis range pour de bon :
