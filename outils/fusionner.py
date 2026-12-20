@@ -68,6 +68,11 @@ for g in groups:
     if not DRY:
         with open(os.path.join(dst, "description.txt"), "w") as fh:
             fh.write(f"{len(g)} appuis / événements qui se suivent, regroupés ici.\n\n" + "\n\n".join(descs) + "\n")
+    # name the merged folder after its time span so it is easy to spot
+    t1 = max(e["t1"] for e in g)
+    new = os.path.join(T, "evenements", f"{g[0]['t0']:%Y-%m-%d_%Hh%M}-{t1:%Hh%M}_{len(g)}_evenements_qui_se_suivent")
+    if not os.path.exists(new):
+        act(os.rename, dst, new)
 
 print(f"\nDossiers d'événements : {len(events)} → {len(events) - sum(len(g) - 1 for g in groups if len(g) > 1)} "
       f"({merged} fusions)")

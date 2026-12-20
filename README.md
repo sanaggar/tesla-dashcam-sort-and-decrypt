@@ -3,6 +3,8 @@
 Batch-decrypt encrypted Tesla dashcam clips on your own computer (Windows, macOS or Linux),
 and automatically sort the footage into named events with Claude Code.
 
+**Website with the illustrated guide:** https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/en/ · [version française](https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/)
+
 [🇬🇧 English](#english) · [🇫🇷 Français](#français)
 
 > 🇫🇷 **La version française de ce document se trouve plus bas : [aller à la version française](#français).**
@@ -24,7 +26,7 @@ This project contains two independent tools:
 
 | Tool | What it does | What you need |
 |---|---|---|
-| **Decrypt** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Decrypts a whole USB drive with one command. | A computer, Google Chrome and your Tesla account |
+| **Decrypt** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Decrypts a whole USB drive with one command. | A computer, a web browser (Chrome or Edge) and your Tesla account |
 | **Sort** ([`PROMPT.md`](PROMPT.md) and the scripts in [`outils/`](outils/)) | Reviews the footage, keeps only real events and the cameras that show them, and files each event in a folder named after what happened. | [Claude Code](https://claude.com/claude-code) |
 
 The decryption tool works on its own. You do not need Claude Code to use it.
@@ -34,7 +36,7 @@ The decryption tool works on its own. You do not need Claude Code to use it.
 **Before you start, you need:**
 
 - a computer running Windows 10 or 11, macOS, or Linux;
-- Google Chrome;
+- a web browser: Chrome or Edge recommended;
 - the email and password of the Tesla account linked to the car;
 - the car's USB drive;
 - free space on the computer at least equal to the size of the videos on the drive (up to about
@@ -85,7 +87,7 @@ hours, and you can leave the computer alone during that time.
    The tool finds the drive by itself and shows a line such as
    `Tesla drive / clé Tesla : E:\TeslaCam`, then the number of encrypted videos. Nothing is sent
    and nothing is written at this stage.
-7. **Get your token** from Chrome:
+7. **Get your token** from your browser (Chrome or Edge):
    1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
    2. Press **F12**. A panel opens next to the page.
    3. At the top of the panel, click **Network**. If you do not see it, click **>>** first.
@@ -162,7 +164,7 @@ hours, and you can leave the computer alone during that time.
    The tool finds the drive by itself and shows a line such as
    `Tesla drive / clé Tesla : /Volumes/TESLADRIVE/TeslaCam`, then the number of encrypted
    videos. Nothing is sent and nothing is written at this stage.
-7. **Get your token** from Chrome:
+7. **Get your token** from your browser (Chrome or Edge):
    1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
    2. Press **Cmd+Option+I**. A panel opens next to the page.
    3. At the top of the panel, click **Network**. If you do not see it, click **>>** first.
@@ -230,7 +232,7 @@ hours, and you can leave the computer alone during that time.
    python3 -I outils/dechiffrer.py --test
    ```
 
-6. **Get your token** from Chrome:
+6. **Get your token** from your browser (Chrome or Edge):
    1. Go to https://dashcam.tesla.com and sign in with your Tesla account.
    2. Press **F12**, then click the **Network** tab.
    3. On the page, click **Browse files** and choose **one** `.mp4` file from
@@ -447,7 +449,7 @@ Ce projet contient deux outils indépendants :
 
 | Outil | Ce qu'il fait | Ce qu'il faut |
 |---|---|---|
-| **Déchiffrement** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Déchiffre toute une clé USB en une seule commande. | Un ordinateur, Google Chrome et votre compte Tesla |
+| **Déchiffrement** ([`outils/dechiffrer.py`](outils/dechiffrer.py)) | Déchiffre toute une clé USB en une seule commande. | Un ordinateur, un navigateur web (Chrome ou Edge) et votre compte Tesla |
 | **Tri** ([`PROMPT.md`](PROMPT.md) et les scripts de [`outils/`](outils/)) | Regarde les vidéos, ne garde que les vrais événements et les caméras qui les montrent, et range chaque événement dans un dossier nommé d'après ce qui s'est passé. | [Claude Code](https://claude.com/claude-code) |
 
 L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire pour l'utiliser.
@@ -457,7 +459,7 @@ L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire po
 **Avant de commencer, il vous faut :**
 
 - un ordinateur sous Windows 10 ou 11, macOS ou Linux ;
-- Google Chrome ;
+- un navigateur web : Chrome ou Edge conseillés ;
 - l'adresse e-mail et le mot de passe du compte Tesla associé à la voiture ;
 - la clé USB de la voiture ;
 - de la place libre sur l'ordinateur, au moins autant que la taille des vidéos de la clé
@@ -510,7 +512,7 @@ prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
    L'outil trouve la clé tout seul et affiche une ligne comme
    `Tesla drive / clé Tesla : E:\TeslaCam`, puis le nombre de vidéos chiffrées. À ce stade,
    rien n'est envoyé ni écrit.
-7. **Récupérez votre jeton** dans Chrome :
+7. **Récupérez votre jeton** dans votre navigateur (Chrome ou Edge) :
    1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
    2. Appuyez sur **F12**. Un panneau s'ouvre à côté de la page.
    3. En haut de ce panneau, cliquez sur **Network** (ou **Réseau**). S'il n'apparaît pas,
@@ -593,7 +595,7 @@ prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
    **Autoriser**. L'outil trouve la clé tout seul et affiche une ligne comme
    `Tesla drive / clé Tesla : /Volumes/TESLADRIVE/TeslaCam`, puis le nombre de vidéos chiffrées.
    À ce stade, rien n'est envoyé ni écrit.
-7. **Récupérez votre jeton** dans Chrome :
+7. **Récupérez votre jeton** dans votre navigateur (Chrome ou Edge) :
    1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
    2. Appuyez sur **Cmd+Option+I**. Un panneau s'ouvre à côté de la page.
    3. En haut de ce panneau, cliquez sur **Network** (ou **Réseau**). S'il n'apparaît pas,
@@ -665,7 +667,7 @@ prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
    python3 -I outils/dechiffrer.py --test
    ```
 
-6. **Récupérez votre jeton** dans Chrome :
+6. **Récupérez votre jeton** dans votre navigateur (Chrome ou Edge) :
    1. Allez sur https://dashcam.tesla.com et connectez-vous avec votre compte Tesla.
    2. Appuyez sur **F12**, puis cliquez sur l'onglet **Network** (ou **Réseau**).
    3. Sur la page, cliquez sur **Parcourir les fichiers** et choisissez **un seul** fichier

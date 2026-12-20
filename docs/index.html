@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déchiffrer les vidéos dashcam Tesla chiffrées – outil gratuit</title>
+<meta name="claude:search" content="Guide en français d'un outil gratuit et open source qui déchiffre d'un coup toutes les vidéos dashcam et Sentinelle chiffrées d'une Tesla, avec un guide pas à pas dépliable pour Windows, macOS et Linux, des commandes à copier, une illustration de l'étape du jeton, et un outil de tri automatique des événements en option. Page bleu cobalt avec un schéma de la voiture et de ses six caméras.">
+<meta name="description" content="Vidéos TeslaCam illisibles depuis la mise à jour 2026.20 ? Déchiffrez toute la clé USB d'un coup, dashcam et Sentinelle, sous Windows, Mac ou Linux. Gratuit.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1240e0">
+<link rel="canonical" href="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/">
+<link rel="alternate" hreflang="fr" href="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/">
+<link rel="alternate" hreflang="en" href="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/en/">
+<link rel="alternate" hreflang="x-default" href="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/en/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tesla Dashcam : déchiffrer et trier">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/">
+<meta property="og:title" content="Déchiffrer toutes les vidéos dashcam Tesla d'un coup, puis les trier">
+<meta property="og:description" content="Outil gratuit et open source pour déchiffrer les vidéos dashcam et Sentinelle chiffrées d'une Tesla, sous Windows, macOS ou Linux. Guide pas à pas.">
+<meta property="og:image" content="https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/og-fr.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+[
+{
+"@context": "https://schema.org",
+"@type": "SoftwareApplication",
+"name": "Tesla Dashcam: Sort & Decrypt",
+"alternateName": "Déchiffrer et trier les vidéos dashcam Tesla",
+"applicationCategory": "MultimediaApplication",
+"operatingSystem": "Windows, macOS, Linux",
+"inLanguage": [
+"fr",
+"en"
+],
+"description": "Outil gratuit et open source qui déchiffre en une commande toutes les vidéos dashcam et Sentinelle chiffrées d'une clé USB Tesla, et peut trier automatiquement les événements.",
+"url": "https://sanaggar.github.io/tesla-dashcam-sort-and-decrypt/",
+"downloadUrl": "https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip",
+"license": "https://opensource.org/licenses/MIT",
+"isAccessibleForFree": true,
+"offers": {
+"@type": "Offer",
+"price": "0",
+"priceCurrency": "EUR"
+},
+"author": {
+"@type": "Person",
+"name": "sanaggar",
+"url": "https://github.com/sanaggar"
+},
+"codeRepository": "https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt"
+},
+{
+"@context": "https://schema.org",
+"@type": "FAQPage",
+"inLanguage": "fr",
+"mainEntity": [
+{
+"@type": "Question",
+"name": "Pourquoi mes vidéos dashcam Tesla ne se lisent plus ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Depuis la mise à jour 2026.20, si le chiffrement des enregistrements de la caméra embarquée est activé, la voiture enregistre les vidéos dans un dossier EncryptedClips sous une forme chiffrée. Un lecteur vidéo ne peut plus les ouvrir : il faut d'abord les déchiffrer avec une clé que fournit Tesla, ce que fait cet outil pour toute la clé USB."
+}
+},
+{
+"@type": "Question",
+"name": "Les vidéos Sentinelle sont-elles aussi déchiffrées ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Oui. L'outil parcourt toute la clé : les clips sauvegardés, les vidéos du mode Sentinelle et les clips récents. Les copies déchiffrées gardent la même organisation que sur la clé."
+}
+},
+{
+"@type": "Question",
+"name": "Mes vidéos sont-elles envoyées quelque part ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Non. Le déchiffrement se fait sur votre ordinateur. Seule la demande de clés part chez Tesla, avec votre jeton. Le code est public : vous pouvez le vérifier."
+}
+},
+{
+"@type": "Question",
+"name": "Est-ce un outil officiel de Tesla ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Non. C'est un projet indépendant et open source, sans lien avec Tesla. Il utilise le même service de clés que le site officiel, avec votre propre compte. À utiliser uniquement sur vos propres enregistrements."
+}
+},
+{
+"@type": "Question",
+"name": "Faut-il Claude Code pour déchiffrer ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Non. Claude Code sert seulement au tri automatique. Le déchiffrement fonctionne avec Python seul."
+}
+},
+{
+"@type": "Question",
+"name": "Quelles vidéos sont concernées ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Celles que la voiture a chiffrées après l'activation du chiffrement des enregistrements de la caméra embarquée (mise à jour 2026.20 et suivantes). Seules les vidéos .mp4 sont déchiffrées ; les petits fichiers event.json et thumb.png sont copiés tels quels, et l'heure de l'événement se lit dans le nom du dossier."
+}
+},
+{
+"@type": "Question",
+"name": "Ça marche vraiment sous Windows et macOS ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Le déchiffrement a été testé sous Linux. Windows et macOS utilisent le même code et sont pris en charge, mais n'ont pas encore été testés sur de vrais ordinateurs. Si quelque chose ne fonctionne pas, signalez-le sur GitHub."
+}
+},
+{
+"@type": "Question",
+"name": "Que faire si le jeton expire en cours de route ?",
+"acceptedAnswer": {
+"@type": "Answer",
+"text": "Récupérez-en un nouveau et relancez la même commande : l'outil reprend où il s'était arrêté."
+}
+}
+]
+}
+]
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131c,#e8ebf5);--mute:light-dark(#4a5164,#a6adc4);--zone:light-dark(#eef2ff,#121831);--card:light-dark(#fff,#161d38);--line:light-dark(#d4dbf2,#28315a);--blue:#1240e0;--acc:light-dark(#1240e0,#8aa6ff);--warn:light-dark(#fff4e0,#2b2214);--warnline:#ff9f1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .5em;font-weight:600}
+h1{font-size:clamp(34px,5.2vw,54px);letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:21px}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--acc)}
+ul,ol{padding-left:1.3em}
+li{margin:.25em 0}
+img,svg{max-width:100%}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:auto}
+.narrow{max-width:860px}
+.zone{background:var(--zone)}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:0 max(5vw,16px)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
+.top b{font-family:"Space Grotesk",sans-serif;font-weight:600;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.nav a{flex:none;color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.top b{flex:none}
+.lang{margin-left:auto}
+@media(max-width:1000px){.top b{display:none}.nav{margin-left:0}}
+.lang{flex:none;display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:10px;padding:4px}
+.lang a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font:600 14px Inter,sans-serif;padding:6px 10px;border-radius:7px;min-height:36px}
+.lang a svg{border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.lang a[aria-current]{background:#fff;color:#1240e0}
+.lang a:not([aria-current]):hover,.lang a:focus-visible{background:rgba(255,255,255,.18);outline:none}
+.hero{background:linear-gradient(180deg,var(--zone),var(--bg))}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.car{max-width:420px;margin:auto}}
+.k{text-decoration:none;color:var(--acc);background:linear-gradient(transparent 68%,light-dark(#d6e0ff,#1e2a5c) 68%);padding:0 .08em}
+.k:hover,.k:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.sec{display:flex;align-items:center;gap:18px;background:var(--blue);color:#fff;padding:20px 24px;border-radius:16px;font-size:clamp(28px,4vw,42px);margin-bottom:28px;box-shadow:0 10px 30px rgba(18,64,224,.25)}
+.sec span{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:var(--blue);font-size:.8em}
+.lead{font-size:19px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;border:2px solid var(--blue)}
+.btn.ghost{background:transparent;color:var(--acc);border-color:currentColor}
+.btn:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--warnline);outline-offset:2px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--mute);padding:0;list-style:none}
+.facts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px}
+.num{border-top:3px solid var(--blue);padding-top:14px}
+.num strong{display:block;font:600 clamp(36px,5vw,50px)/1 "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:6px}
+.num p{color:var(--mute);margin:0}
+.cmp{display:grid;gap:16px;margin-top:24px}
+.cmp span{display:block;font-weight:600;margin-bottom:6px}
+.bar{height:36px;border-radius:8px;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.b1{background:#8a93ad;width:34%}.b2{background:var(--blue);width:100%}
+.need{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin:18px 0 8px;padding:0;list-style:none}
+.need li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0;font-size:15px;color:var(--mute)}
+.need b{display:block;color:var(--ink);font-size:16px}
+.os{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:14px;overflow:hidden}
+.os>summary{list-style:none;display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;min-height:76px}
+.os>summary::-webkit-details-marker{display:none}
+.ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--zone);display:grid;place-items:center;color:var(--acc)}
+.os .t{flex:1}
+.os .t b{display:block;font:600 21px/1.2 "Space Grotesk",sans-serif}
+.os .t small{color:var(--mute);font-size:14px}
+.chev{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);display:grid;place-items:center;transition:transform .2s}
+.os[open]>summary{border-bottom:1px solid var(--line);background:var(--zone)}
+.os[open]>summary .chev{transform:rotate(180deg)}
+.tag{font:600 12px Inter,sans-serif;background:var(--blue);color:#fff;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:middle;display:none}
+.os.mine .tag{display:inline-block}
+.osbody{padding:8px clamp(16px,3vw,32px) 24px}
+.part{font:600 14px "Space Grotesk",sans-serif;color:var(--acc);margin:22px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s var(--start,0)}
+.steps>li{counter-increment:s;position:relative;padding:4px 0 18px 58px;margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:600 17px "Space Grotesk",sans-serif}
+.steps>li::after{content:"";position:absolute;left:19px;top:44px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li>b:first-child{display:block;font-size:17.5px;margin:7px 0 4px}
+.steps p{margin:.3em 0 .6em}
+.sub li{margin:.45em 0}
+kbd{font:600 13px Inter,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--zone);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+.cmd{display:flex;align-items:stretch;margin:10px 0 12px;border-radius:10px;overflow:hidden;background:#0d1226;border:1px solid #28315a}
+.cmd pre{margin:0;flex:1;padding:13px 16px;overflow-x:auto;color:#e8ebf5;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.cmd button{flex:none;border:0;background:#1240e0;color:#fff;font:600 14px Inter,sans-serif;padding:0 16px;min-width:88px;min-height:46px;cursor:pointer}
+.cmd button.ok{background:#178a4c}
+.note{background:var(--warn);border-left:4px solid var(--warnline);border-radius:0 10px 10px 0;padding:12px 16px;margin:10px 0}
+.note p{margin:0}
+.dev{margin:12px 0 10px;border-radius:12px;overflow:hidden;border:1px solid #2c3354;background:#1b1f2e;color:#cfd5e8;font:13px/1.4 Inter,sans-serif;max-width:620px}
+.dev .tabs{display:flex;gap:2px;background:#24293b;padding:0 8px;overflow-x:auto}
+.dev .tabs span{padding:8px 10px;flex:none}
+.dev .tabs .on{color:#fff;box-shadow:inset 0 -2px #8aa6ff}
+.dev .cols{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}
+.dev .list div{padding:6px 10px;border-bottom:1px solid #2a3046;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev .list .sel{background:#2b4bd6;color:#fff}
+.dev .det{border-left:1px solid #2a3046;padding:8px 12px}
+.dev .det .h{color:#8aa6ff;font-weight:600;margin:4px 0}
+.dev .det div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev .hl{background:#ff9f1c;color:#1b1f2e;border-radius:3px;padding:0 4px;font-weight:600}
+.cap{font-size:13px;color:var(--mute)}
+.help{border:1px solid var(--line);border-radius:12px;margin-top:18px;background:var(--bg)}
+.help>summary{cursor:pointer;padding:14px 18px;font-weight:600;min-height:48px}
+.help>div{padding:0 18px 12px}
+.help li{margin:.5em 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:24px 0;margin:36px 0 18px;counter-reset:f}
+.flow div{counter-increment:f;padding:16px 18px 6px 0;border-top:4px solid var(--blue);position:relative}
+.flow div::before{content:counter(f);position:absolute;top:-16px;left:0;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:600 14px "Space Grotesk",sans-serif}
+.flow b{display:block;margin:8px 0 4px;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.flow p{margin:0;color:var(--mute);font-size:15px}
+.acc{border-bottom:1px solid var(--line)}
+.acc>summary{cursor:pointer;padding:16px 0;font:600 19px "Space Grotesk",sans-serif;min-height:52px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}
+.acc[open]>summary::after{content:"−"}
+.acc>div{padding-bottom:18px}
+.tree{background:#0d1226;color:#e8ebf5;border-radius:12px;padding:16px 18px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.tree i{color:#8aa6ff;font-style:normal}
+blockquote{margin:10px 0;padding:12px 18px;border-left:4px solid var(--blue);background:var(--zone);font-weight:600;border-radius:0 10px 10px 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;font-size:15px}
+td:first-child{font-weight:600;width:34%}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;width:auto}}
+footer{background:#0a0d18;color:#a6adc4;font-size:14px}
+footer a{color:#c8d3ff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chev{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+<b>Dashcam Tesla · déchiffrer et trier</b>
+<nav class="nav" aria-label="Sections">
+<a href="#guide">Guide</a><a href="#tri">Tri</a><a href="#confidentialite">Confidentialité</a><a href="#faq">FAQ</a><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">GitHub</a>
+</nav>
+<div class="lang" aria-label="Langue / Language"><a aria-current="page" lang="fr" hreflang="fr" href="./"><svg width="22" height="15" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg><span>FR</span></a><a lang="en" hreflang="en" href="en/"><svg width="22" height="15" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><span>EN</span></a></div>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+<div>
+<h1><a class="k" href="#guide">Déchiffrez</a> toutes les vidéos dashcam de votre Tesla en une seule commande, puis <a class="k" href="#tri">triez-les</a> automatiquement</h1>
+<p class="lead">Depuis la mise à jour 2026.20, la voiture peut chiffrer ses enregistrements dashcam et Sentinelle sur la clé USB : les vidéos TeslaCam ne se lisent plus sur un ordinateur, et le site officiel les déchiffre par petits paquets. Cet outil gratuit et open source déchiffre toute la clé USB d'un coup, sur votre ordinateur. Un second outil, en option, trouve automatiquement les événements particuliers dans les vidéos et les range pour vous.</p>
+<div class="btns">
+<a class="btn" href="#guide">Suivre le guide pas à pas</a>
+<a class="btn ghost" href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip">Télécharger</a>
+<a class="btn ghost" href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">Voir le code sur GitHub</a>
+</div>
+<ul class="facts"><li>Gratuit</li><li>Code ouvert et vérifiable</li><li>Windows, macOS, Linux</li></ul>
+</div>
+<svg class="car" viewBox="0 0 520 500" role="img" aria-label="Vue de dessus d'un SUV électrique compact avec ses six caméras et leurs champs de vision : avant, arrière, les deux caméras des rétros sur les ailes qui regardent vers l'arrière, et les deux caméras des montants qui regardent vers l'avant et les côtés">
+<defs>
+<linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="#7a86a8"/><stop offset=".5" stop-color="#46507a"/><stop offset="1" stop-color="#1d2340"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e3a63"/><stop offset=".45" stop-color="#0d1226"/><stop offset="1" stop-color="#05070f"/></linearGradient>
+<linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<g fill="#1240e0" opacity=".13">
+<path d="M260 158 L140 -10 L380 -10Z"/><path d="M260 432 L170 500 L350 500Z"/>
+<path d="M192 250 L-10 20 L-10 210Z"/><path d="M328 250 L530 20 L530 210Z"/>
+<path d="M176 140 L-10 300 L-10 480Z"/><path d="M344 140 L530 300 L530 480Z"/>
+</g>
+<ellipse cx="268" cy="258" rx="96" ry="212" fill="#000" opacity=".16"/>
+<g fill="#0b0e18"><rect x="162" y="96" width="16" height="62" rx="6"/><rect x="342" y="96" width="16" height="62" rx="6"/><rect x="162" y="340" width="16" height="62" rx="6"/><rect x="342" y="340" width="16" height="62" rx="6"/></g>
+<path d="M180 176 L146 192 C142 196 144 204 150 204 L182 196Z M340 176 L374 192 C378 196 376 204 370 204 L338 196Z" fill="#5a6588"/>
+<path d="M260 46 C298 46 330 52 342 74 C351 90 350 120 348 150 L346 300 C348 330 349 382 344 412 C339 440 312 454 260 456 C208 454 181 440 176 412 C171 382 172 330 174 300 L172 150 C170 120 169 90 178 74 C190 52 222 46 260 46Z" fill="url(#bd)"/>
+<path d="M260 54 C294 54 322 60 333 78 C341 94 339 126 328 152 L192 152 C181 126 179 94 187 78 C198 60 226 54 260 54Z" fill="url(#hood)"/>
+<path d="M298 58 C318 62 333 72 341 90 L335 94 C327 79 314 69 298 64Z M222 58 C202 62 187 72 179 90 L185 94 C193 79 206 69 222 64Z" fill="#eef2ff"/>
+<path d="M202 156 C224 142 296 142 318 156 L330 230 L329 366 C327 396 306 408 260 409 C214 408 193 396 191 366 L190 230Z" fill="url(#gl)"/>
+<path d="M214 164 C232 152 262 150 284 154" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M191 214 L329 214 M192 330 L328 330" stroke="#2c3454" stroke-width="3"/>
+<path d="M190 438 C228 448 292 448 330 438 L331 444 C292 454 228 454 189 444Z" fill="#d21f3c"/>
+<g fill="#ff9f1c" stroke="#fff" stroke-width="3"><circle cx="260" cy="158" r="8"/><circle cx="260" cy="432" r="8"/><circle cx="192" cy="250" r="8"/><circle cx="328" cy="250" r="8"/><circle cx="176" cy="140" r="8"/><circle cx="344" cy="140" r="8"/></g>
+</svg>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Plus simple que le site officiel dashcam.tesla.com</h2>
+<p>Le site de Tesla déchiffre les vidéos, mais il faut y déposer les fichiers à la main, par paquets. Une clé en contient vite des milliers : une minute par caméra, six caméras par enregistrement.</p>
+<div class="cmp">
+<div><span>Site officiel : fichiers déposés à la main, par paquets</span><div class="bar b1">à la main</div></div>
+<div><span>Cet outil : toute la clé, une commande, reprise automatique s'il est interrompu</span><div class="bar b2">toute la clé d'un coup</div></div>
+</div>
+</div></section>
+
+<section class="band zone" id="guide"><div class="wrap narrow">
+<h2 class="sec"><span>1</span>Déchiffrer vos vidéos, étape par étape</h2>
+<p>Pas besoin de savoir programmer : chaque commande se copie d'un clic. Il vous faut :</p>
+<ul class="need">
+<li><b>Un ordinateur</b>Windows 10 ou 11, macOS ou Linux</li>
+<li><b>Un navigateur web</b>pour récupérer votre jeton Tesla (Chrome ou Edge conseillés)</li>
+<li><b>Votre compte Tesla</b>celui associé à la voiture</li>
+<li><b>La clé USB de la voiture</b>et autant de place libre que ses vidéos (jusqu'à environ 500 Go). L'outil le vérifie.</li>
+</ul>
+<p style="margin-top:26px"><b>Choisissez votre système</b> pour ouvrir son guide.</p>
+
+<details class="os" id="os-windows" name="os">
+<summary><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg></span>
+<span class="t"><b>Windows 10 / 11<span class="tag">votre système</span></b><small>10 étapes · Python depuis le Microsoft Store</small></span>
+<span class="chev"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></span></summary>
+<div class="osbody">
+<p class="part">Partie 1 · installation, une seule fois</p>
+<ol class="steps">
+<li><b>Installer Python</b><p>Le langage dans lequel l'outil est écrit. Ouvrez le <b>Microsoft Store</b> depuis le menu Démarrer, recherchez <b>Python</b>, choisissez le <b>Python 3</b> le plus récent publié par la <i>Python Software Foundation</i>, puis cliquez sur <b>Obtenir</b> ou <b>Installer</b>.</p></li>
+<li><b>Télécharger l'outil</b><p><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip">Téléchargez l'outil</a>. Dans votre dossier <b>Téléchargements</b>, faites un clic droit sur <code>tesla-dashcam-sort-and-decrypt-main.zip</code>, choisissez <b>Extraire tout…</b>, puis <b>Extraire</b>.</p></li>
+<li><b>Ouvrir un terminal dans ce dossier</b><p>Un terminal est une fenêtre où l'on tape des commandes. Ouvrez le dossier <code>tesla-dashcam-sort-and-decrypt-main</code> (vous devez y voir <code>README.md</code> et un dossier <code>outils</code>), puis faites un clic droit dans une zone vide :</p>
+<ul><li>Windows 11 : <b>Ouvrir dans le Terminal</b> ;</li><li>Windows 10 : maintenez <kbd>Maj</kbd> pendant le clic droit, puis <b>Ouvrir la fenêtre PowerShell ici</b>.</li></ul></li>
+<li><b>Installer le composant de déchiffrement</b><p>Copiez la ligne, collez-la dans le terminal avec <kbd>Ctrl</kbd>+<kbd>V</kbd>, puis appuyez sur <kbd>Entrée</kbd> :</p>
+<div class="cmd"><pre>python -m pip install cryptography</pre><button type="button">Copier</button></div>
+<p>Attendez de voir <code>Successfully installed</code> (ou <code>Requirement already satisfied</code>).</p></li>
+</ol>
+<p class="part">Partie 2 · déchiffrer une clé</p>
+<ol class="steps" style="--start:4">
+<li><b>Brancher la clé USB Tesla</b><p>Si Windows affiche une fenêtre à propos de la clé, fermez-la.</p></li>
+<li><b>Faire un essai à blanc</b>
+<div class="cmd"><pre>python -I outils\dechiffrer.py --test</pre><button type="button">Copier</button></div>
+<p>L'outil trouve la clé tout seul et affiche une ligne comme <code>Tesla drive / clé Tesla : E:\TeslaCam</code>, puis le nombre de vidéos chiffrées. Rien n'est envoyé ni écrit.</p></li>
+<li><b>Récupérer votre jeton dans le navigateur</b>
+<ol class="sub">
+<li>Allez sur <a href="https://dashcam.tesla.com">dashcam.tesla.com</a> et connectez-vous avec votre compte Tesla.</li>
+<li>Appuyez sur <kbd>F12</kbd> : un panneau s'ouvre à côté de la page.</li>
+<li>En haut du panneau, cliquez sur <b>Network</b> (ou <b>Réseau</b>). S'il n'apparaît pas, cliquez d'abord sur <b>&gt;&gt;</b>.</li>
+<li>Sur la page, cliquez sur <b>Parcourir les fichiers</b>, ouvrez la clé (<code>E:</code> par exemple), puis <code>TeslaCam</code> › <code>EncryptedClips</code> › <code>SavedClips</code> › n'importe quel dossier, et choisissez <b>un seul</b> fichier <code>.mp4</code>.</li>
+<li>Une ligne <b>batch</b> apparaît dans le panneau : cliquez dessus.</li>
+<li>Dans <b>Headers</b> (<b>En-têtes</b>), descendez jusqu'à <b>Request Headers</b>, trouvez <b>authorization</b> et copiez toute sa valeur avec <kbd>Ctrl</kbd>+<kbd>C</kbd> (un très long texte qui commence par <code>Bearer</code>).</li>
+</ol>
+<div class="dev" aria-hidden="true"></div>
+<p class="cap">À quoi ressemble le panneau. Le jeton de l'image est un faux, pour l'exemple.</p></li>
+<li><b>Déchiffrer</b>
+<div class="cmd"><pre>python -I outils\dechiffrer.py</pre><button type="button">Copier</button></div>
+<p>Quand l'outil demande le jeton, collez-le avec <kbd>Ctrl</kbd>+<kbd>V</kbd> (ou un clic droit) et appuyez <b>une seule fois</b> sur <kbd>Entrée</kbd>.</p>
+<div class="note"><p><b>Rien ne s'affiche quand vous collez.</b> C'est normal : le jeton est masqué volontairement.</p></div></li>
+<li><b>Patienter</b><p>Une barre de progression indique le temps restant. Laissez la clé branchée, et gardez un portable sur secteur pour qu'il ne se mette pas en veille.</p></li>
+<li><b>Ouvrir vos vidéos</b><p>Dans l'Explorateur de fichiers, tapez <code>%USERPROFILE%\TeslaCam_decrypted</code> dans la barre d'adresse et appuyez sur <kbd>Entrée</kbd>. Les vidéos sont dans <code>EncryptedClips\SavedClips</code>, un dossier par événement, comme sur la clé.</p></li>
+</ol>
+<details class="help"><summary>En cas de problème</summary><div><ul>
+<li><b><code>python</code> n'est pas reconnu</b>, ou taper <code>python</code> ouvre le Microsoft Store : Python n'est pas encore installé. Faites l'étape 1, puis fermez et rouvrez le terminal.</li>
+<li><b>Aucune clé Tesla trouvée</b> : attendez quelques secondes après avoir branché la clé, puis réessayez. Vous pouvez aussi indiquer la lettre de la clé : <code>python -I outils\dechiffrer.py E:\</code></li>
+<li><b>Jeton refusé ou expiré</b> : récupérez un nouveau jeton (étape 7) et refaites l'étape 8. Les vidéos déjà déchiffrées sont sautées.</li>
+</ul></div></details>
+</div>
+</details>
+
+<details class="os" id="os-mac" name="os">
+<summary><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+<span class="t"><b>macOS<span class="tag">votre système</span></b><small>10 étapes · Python depuis python.org</small></span>
+<span class="chev"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></span></summary>
+<div class="osbody">
+<p class="part">Partie 1 · installation, une seule fois</p>
+<ol class="steps">
+<li><b>Installer Python</b><p>Allez sur <a href="https://www.python.org/downloads/">python.org/downloads</a>, cliquez sur <b>Download Python 3…</b>, ouvrez le fichier téléchargé et suivez l'installation.</p>
+<div class="note"><p>À la fin, une fenêtre du Finder s'ouvre : <b>double-cliquez sur <code>Install Certificates.command</code></b>. Cela permet à Python de se connecter de façon sécurisée à Tesla. Ce fichier est aussi dans <b>Applications › Python 3.x</b>.</p></div></li>
+<li><b>Télécharger l'outil</b><p><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip">Téléchargez l'outil</a>. Le Mac le décompresse dans <b>Téléchargements</b> sous le nom <code>tesla-dashcam-sort-and-decrypt-main</code>. Si vous ne voyez qu'un fichier <code>.zip</code>, double-cliquez dessus.</p></li>
+<li><b>Ouvrir un terminal dans ce dossier</b><p>Appuyez sur <kbd>Cmd</kbd>+<kbd>Espace</kbd>, tapez <code>Terminal</code> et appuyez sur <kbd>Entrée</kbd>. Tapez <code>cd</code> suivi d'une espace, puis <b>faites glisser le dossier <code>tesla-dashcam-sort-and-decrypt-main</code> depuis le Finder dans la fenêtre du Terminal</b>, et appuyez sur <kbd>Entrée</kbd>.</p></li>
+<li><b>Installer le composant de déchiffrement</b><p>Collez la ligne avec <kbd>Cmd</kbd>+<kbd>V</kbd>, puis <kbd>Entrée</kbd> :</p>
+<div class="cmd"><pre>python3 -m pip install cryptography</pre><button type="button">Copier</button></div>
+<p>Attendez de voir <code>Successfully installed</code> (ou <code>Requirement already satisfied</code>).</p></li>
+</ol>
+<p class="part">Partie 2 · déchiffrer une clé</p>
+<ol class="steps" style="--start:4">
+<li><b>Brancher la clé USB Tesla</b></li>
+<li><b>Faire un essai à blanc</b>
+<div class="cmd"><pre>python3 -I outils/dechiffrer.py --test</pre><button type="button">Copier</button></div>
+<p>Si macOS demande si le Terminal peut accéder aux fichiers d'un volume amovible, cliquez sur <b>Autoriser</b>. L'outil affiche une ligne comme <code>Tesla drive / clé Tesla : /Volumes/TESLADRIVE/TeslaCam</code>, puis le nombre de vidéos chiffrées. Rien n'est envoyé ni écrit.</p></li>
+<li><b>Récupérer votre jeton dans le navigateur</b>
+<ol class="sub">
+<li>Allez sur <a href="https://dashcam.tesla.com">dashcam.tesla.com</a> et connectez-vous avec votre compte Tesla.</li>
+<li>Appuyez sur <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> : un panneau s'ouvre à côté de la page.</li>
+<li>En haut du panneau, cliquez sur <b>Network</b> (ou <b>Réseau</b>). S'il n'apparaît pas, cliquez d'abord sur <b>&gt;&gt;</b>.</li>
+<li>Sur la page, cliquez sur <b>Parcourir les fichiers</b>, ouvrez la clé, puis <code>TeslaCam</code> › <code>EncryptedClips</code> › <code>SavedClips</code> › n'importe quel dossier, et choisissez <b>un seul</b> fichier <code>.mp4</code>.</li>
+<li>Une ligne <b>batch</b> apparaît : cliquez dessus.</li>
+<li>Dans <b>Headers</b> (<b>En-têtes</b>) › <b>Request Headers</b>, copiez toute la valeur de <b>authorization</b> avec <kbd>Cmd</kbd>+<kbd>C</kbd> (elle commence par <code>Bearer</code>).</li>
+</ol>
+<div class="dev" aria-hidden="true"></div>
+<p class="cap">À quoi ressemble le panneau. Le jeton de l'image est un faux, pour l'exemple.</p></li>
+<li><b>Déchiffrer</b>
+<div class="cmd"><pre>caffeinate -i python3 -I outils/dechiffrer.py</pre><button type="button">Copier</button></div>
+<p><code>caffeinate -i</code> empêche le Mac de se mettre en veille jusqu'à la fin. Quand l'outil demande le jeton, collez-le avec <kbd>Cmd</kbd>+<kbd>V</kbd> et appuyez <b>une seule fois</b> sur <kbd>Entrée</kbd>.</p>
+<div class="note"><p><b>Rien ne s'affiche quand vous collez.</b> C'est normal : le jeton est masqué volontairement.</p></div></li>
+<li><b>Patienter</b><p>Une barre de progression indique le temps restant. Laissez la clé branchée.</p></li>
+<li><b>Ouvrir vos vidéos</b><p>Dans le Finder, choisissez <b>Aller › Départ</b>, puis ouvrez <code>TeslaCam_decrypted</code>. Les vidéos sont dans <code>EncryptedClips/SavedClips</code>, un dossier par événement, comme sur la clé.</p></li>
+</ol>
+<details class="help"><summary>En cas de problème</summary><div><ul>
+<li><b><code>command not found: python3</code></b> : Python n'est pas encore installé. Faites l'étape 1, puis ouvrez une nouvelle fenêtre de Terminal.</li>
+<li><b>Un message sur le certificat HTTPS de Tesla</b> : faites la fin de l'étape 1 (<code>Install Certificates.command</code>), puis réessayez.</li>
+<li><b>Aucune clé Tesla trouvée</b> : attendez quelques secondes après avoir branché la clé, puis réessayez.</li>
+<li><b>Jeton refusé ou expiré</b> : récupérez un nouveau jeton (étape 7) et refaites l'étape 8. Les vidéos déjà déchiffrées sont sautées.</li>
+</ul></div></details>
+</div>
+</details>
+
+<details class="os" id="os-linux" name="os">
+<summary><span class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 9l3 3-3 3M12 15h5"/></svg></span>
+<span class="t"><b>Linux<span class="tag">votre système</span></b><small>8 étapes · Ubuntu, Debian et autres distributions</small></span>
+<span class="chev"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></span></summary>
+<div class="osbody">
+<p class="part">Partie 1 · installation, une seule fois</p>
+<ol class="steps">
+<li><b>Installer le composant de déchiffrement</b><p>Python est déjà installé sur la plupart des distributions. Sous Ubuntu ou Debian, ouvrez un terminal (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>) et lancez :</p>
+<div class="cmd"><pre>sudo apt install python3-cryptography</pre><button type="button">Copier</button></div>
+<p>Sur les autres distributions :</p>
+<div class="cmd"><pre>python3 -m pip install --user cryptography</pre><button type="button">Copier</button></div></li>
+<li><b>Télécharger l'outil</b><p><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip">Téléchargez l'outil</a> et décompressez-le, ou utilisez git :</p>
+<div class="cmd"><pre>git clone https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt.git</pre><button type="button">Copier</button></div></li>
+<li><b>Ouvrir un terminal dans le dossier du projet</b><p>Clic droit dans le dossier, puis <b>Ouvrir dans un terminal</b>, ou <code>cd tesla-dashcam-sort-and-decrypt</code>.</p></li>
+</ol>
+<p class="part">Partie 2 · déchiffrer une clé</p>
+<ol class="steps" style="--start:3">
+<li><b>Brancher la clé USB Tesla</b></li>
+<li><b>Faire un essai à blanc</b><p>Rien n'est envoyé ni écrit. L'outil trouve la clé tout seul dans <code>/media</code> ou <code>/run/media</code> :</p>
+<div class="cmd"><pre>python3 -I outils/dechiffrer.py --test</pre><button type="button">Copier</button></div></li>
+<li><b>Récupérer votre jeton dans le navigateur</b>
+<ol class="sub">
+<li>Allez sur <a href="https://dashcam.tesla.com">dashcam.tesla.com</a> et connectez-vous.</li>
+<li>Appuyez sur <kbd>F12</kbd>, puis cliquez sur l'onglet <b>Network</b> (ou <b>Réseau</b>).</li>
+<li>Sur la page, cliquez sur <b>Parcourir les fichiers</b> et choisissez <b>un seul</b> fichier <code>.mp4</code> dans <code>TeslaCam/EncryptedClips/SavedClips/…</code> sur la clé.</li>
+<li>Cliquez sur la ligne <b>batch</b>. Dans <b>Headers › Request Headers</b>, copiez toute la valeur de <b>authorization</b> (elle commence par <code>Bearer</code>).</li>
+</ol>
+<div class="dev" aria-hidden="true"></div>
+<p class="cap">À quoi ressemble le panneau. Le jeton de l'image est un faux, pour l'exemple.</p></li>
+<li><b>Déchiffrer</b>
+<div class="cmd"><pre>python3 -I outils/dechiffrer.py</pre><button type="button">Copier</button></div>
+<p>Collez le jeton avec <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>V</kbd> (ou un clic droit) et appuyez <b>une seule fois</b> sur <kbd>Entrée</kbd>.</p>
+<div class="note"><p><b>Rien ne s'affiche quand vous collez</b> : la saisie est masquée volontairement.</p></div></li>
+<li><b>Patienter</b><p>Jusqu'à la fin de la barre de progression. Les vidéos sont dans <code>~/TeslaCam_decrypted</code>, organisées comme sur la clé.</p></li>
+</ol>
+<details class="help"><summary>Choisir les dossiers vous-même</summary><div>
+<p>Indiquez la clé, puis le dossier de sortie :</p>
+<div class="cmd"><pre>python3 -I outils/dechiffrer.py /media/$USER/TESLADRIVE/TeslaCam ~/Vidéos/TeslaCam</pre><button type="button">Copier</button></div>
+</div></details>
+</div>
+</details>
+
+<h3 style="margin-top:40px">Bon à savoir, quel que soit le système</h3>
+<ul>
+<li>Le jeton est un laissez-passer temporaire, valable quelques heures, qui prouve à Tesla que vous êtes le propriétaire. <b>Traitez-le comme un mot de passe</b> et ne le communiquez à personne. Avant de s'en servir, l'outil affiche ce qu'il autorise ; s'il permet aussi de commander la voiture, l'outil s'arrête et demande confirmation.</li>
+<li>Si le déchiffrement s'arrête (veille, clé débranchée, jeton expiré), relancez la même commande avec un nouveau jeton : les vidéos déjà déchiffrées sont sautées.</li>
+<li>Pour ne plus chiffrer les prochains enregistrements, dans la voiture : <b>Contrôles › Sécurité › Chiffrer les enregistrements de la caméra embarquée</b>.</li>
+</ul>
+</div></section>
+
+<section class="band" id="tri"><div class="wrap narrow">
+<h2 class="sec"><span>2</span>En option : trier les vidéos automatiquement</h2>
+<p>Chaque appui sur le bouton dashcam sauvegarde une dizaine de minutes sur six caméras : une clé pleine représente des centaines de gigaoctets que personne n'a le temps de regarder. L'outil de tri les regarde à votre place, garde les vrais événements et met le reste de côté. <b>Rien n'est effacé sans votre accord.</b></p>
+<p>Il fonctionne dans <a href="https://claude.com/claude-code">Claude Code</a>, l'assistant IA d'Anthropic : Claude regarde des images extraites des vidéos, un peu comme vous les feriez défiler vous-même. Le déchiffrement, lui, n'en a pas besoin.</p>
+<div class="flow">
+<div><b>Les instants avant l'appui</b><p>Six caméras, une image toutes les 5 s sur 2 min 30, et un zoom à 2 s si quelque chose paraît suspect.</p></div>
+<div><b>La vidéo entière</b><p>Si rien n'est trouvé, la caméra avant est parcourue sur dix minutes, une image toutes les 2 s.</p></div>
+<div><b>Tous les angles</b><p>Chaque caméra qui voit la scène est gardée, et les six si quelqu'un est autour de la voiture.</p></div>
+<div><b>Un dossier par scène</b><p>Du début à la fin de l'action, plusieurs appuis regroupés, avec une description.</p></div>
+</div>
+
+<details class="acc"><summary>Ce qu'il faut avant de commencer</summary><div><ul>
+<li><b>Claude Code</b>, depuis <a href="https://claude.com/claude-code">claude.com/claude-code</a>, avec un abonnement Claude payant (Pro ou supérieur) ou un compte API Anthropic. L'application de bureau et la version terminal conviennent.</li>
+<li><b>Le dossier de l'outil</b>, téléchargé comme dans le guide ci-dessus.</li>
+<li><b>Des vidéos lisibles.</b> Si la voiture chiffre ses enregistrements (dossier <code>EncryptedClips</code>), déchiffrez-les d'abord : Claude trie alors les copies dans <code>TeslaCam_decrypted</code>.</li>
+<li><b><code>ffmpeg</code> et le paquet Python <code>pillow</code>.</b> Inutile de les installer à l'avance : Claude vérifie au départ et vous dit quoi installer s'il en manque un.</li>
+</ul></div></details>
+
+<details class="acc"><summary>Comment se déroule le tri, étape par étape</summary><div>
+<ol class="steps">
+<li><b>Vous lancez le tri</b><p>Branchez la clé, ouvrez Claude Code dans le dossier de l'outil (dans l'application de bureau, choisissez ce dossier ; dans un terminal, placez-vous dedans et tapez <code>claude</code>), puis écrivez :</p><blockquote>Lis PROMPT.md et fais le tri.</blockquote><p>Claude fait le travail et vous dit ce qu'il fait. Vous pouvez suivre ou le laisser tourner.</p></li>
+<li><b>Claude vérifie tout d'abord</b><p>Il trouve la clé, vérifie que les vidéos sont lisibles (sinon il vous demande de les déchiffrer), que <code>ffmpeg</code> et <code>pillow</code> sont là et qu'il y a assez de place. Il ne regarde que <code>SavedClips</code>, les enregistrements sauvegardés avec le bouton ou le klaxon.</p></li>
+<li><b>Première passe : les instants avant chaque appui</b><p>Plusieurs agents examinent en parallèle des planches d'images des six caméras, en commençant par les dernières secondes. Pour chaque événement, ils gardent tous les angles qui le montrent (pour un accident sur l'autoroute : avant, montant droit, rétro droit et arrière). Si quelqu'un rôde autour de la voiture, les six caméras sont gardées. Si l'action dure plus de 15 secondes, ils remontent jusqu'à son début et vont jusqu'à sa fin. Rien n'est modifié pendant l'analyse.</p></li>
+<li><b>Rangement des premiers résultats</b><p>Après un essai à blanc, les fichiers sont déplacés (pas copiés, donc sans place en plus) : un événement va dans <code>Tri/evenements/</code> avec un <code>description.txt</code>, le reste de l'enregistrement dans <code>Tri/a_supprimer/</code>. Si rien n'est trouvé, l'enregistrement va dans <code>Tri/a_verifier/</code>.</p></li>
+<li><b>Deuxième passe : la vidéo entière</b><p>Le bouton est souvent appuyé tard, parfois plusieurs minutes après. Claude parcourt la caméra avant sur les dix minutes et zoome sur les six caméras autour de chaque moment suspect. En cas d'hésitation, le nom du dossier commence par <code>doute_</code>. S'il n'y a toujours rien, l'enregistrement va dans <code>a_supprimer</code> avec un <code>note.txt</code> qui explique ce qui a été regardé.</p></li>
+<li><b>Regroupement</b><p>Si vous avez appuyé plusieurs fois pendant une même scène, ou si un événement en suit un autre, tout est réuni dans un seul dossier, même quand les vidéos étaient réparties sur plusieurs enregistrements.</p></li>
+<li><b>Bilan, puis votre décision</b><p>Claude affiche un récapitulatif et des exemples marquants, puis vous demande s'il faut vider <code>a_supprimer</code>. Il ne fait rien tant que vous n'avez pas dit oui. Regardez d'abord les dossiers <code>doute_</code> et les notes.</p></li>
+</ol>
+</div></details>
+
+<details class="acc"><summary>À quoi ressemble le résultat</summary><div>
+<pre class="tree">Tri/
+├── evenements/
+│   ├── 2026-01-15_scooter_double_par_la_droite/
+│   │   ├── 2026-01-15_08-29-41-front.mp4
+│   │   ├── 2026-01-15_08-29-41-right_repeater.mp4
+│   │   └── description.txt   <i>ce qui se passe, à quelle heure, sur quelle caméra</i>
+│   ├── 2026-01-16_doute_voiture_freine_brusquement/   <i>incertain : à regarder</i>
+│   └── 2026-01-18_10h20-10h26_3_evenements_qui_se_suivent/
+└── a_supprimer/
+    └── 2026-01-16_22-10-27/
+        └── note.txt          <i>pourquoi rien n'a été gardé</i></pre>
+</div></details>
+
+<details class="acc"><summary>Durée et coût</summary><div>
+<p>Trier une clé pleine représente des milliers d'images à analyser : cela peut prendre quelques heures et utiliser une bonne partie du quota de votre abonnement Claude. Pour analyser les vidéos, Claude Code envoie des images extraites à Anthropic (voir ci-dessous).</p>
+</div></details>
+</div></section>
+
+<section class="band zone" id="confidentialite"><div class="wrap narrow">
+<h2>Vos vidéos restent sur votre ordinateur</h2>
+<p>L'outil de déchiffrement ne contacte qu'une seule adresse, <code>https://dashcam.tesla.com</code>, fixée dans le code. Pas de statistiques, pas de télémétrie, pas de serveur tiers. C'est vérifiable dans <a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/blob/main/outils/dechiffrer.py">un seul fichier court</a>, dont la seule dépendance est le paquet <code>cryptography</code>.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Donnée</th><th>Où elle va</th></tr></thead>
+<tbody>
+<tr><td>Vos vidéos</td><td>Nulle part. Elles sont déchiffrées sur votre ordinateur.</td></tr>
+<tr><td>Votre jeton</td><td>Uniquement chez Tesla, pour demander les clés. Jamais affiché, jamais écrit sur le disque, absent de l'historique du terminal.</td></tr>
+<tr><td>Les informations de chaque clip (VIN, numéro de clé, horodatage, clé emballée)</td><td>Uniquement chez Tesla. Elles sont déjà dans l'en-tête de chaque fichier, et Tesla en a besoin pour renvoyer la clé.</td></tr>
+<tr><td>Votre mot de passe Tesla</td><td>Jamais demandé. La connexion se fait sur le site de Tesla.</td></tr>
+</tbody></table></div>
+<p>La clé USB est seulement lue : les copies déchiffrées sont écrites ailleurs. Une mauvaise clé est détectée, et une interruption ne laisse aucun fichier à moitié écrit.</p>
+<div class="note"><p><b>Le tri fonctionne autrement</b> : Claude Code envoie à Anthropic des images extraites de vos vidéos pour les analyser. Ne l'utilisez pas sur des vidéos que vous ne souhaitez pas partager avec ce service.</p></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap narrow">
+<h2>Questions fréquentes</h2>
+<details class="acc"><summary>Pourquoi mes vidéos dashcam Tesla ne se lisent plus ?</summary><div><p>Depuis la mise à jour 2026.20, si le chiffrement des enregistrements de la caméra embarquée est activé, la voiture enregistre les vidéos dans un dossier <code>EncryptedClips</code> sous une forme chiffrée. Un lecteur vidéo ne peut plus les ouvrir : il faut d'abord les déchiffrer avec une clé que fournit Tesla, ce que fait cet outil pour toute la clé USB.</p></div></details>
+<details class="acc"><summary>Les vidéos Sentinelle sont-elles aussi déchiffrées ?</summary><div><p>Oui. L'outil parcourt toute la clé : les clips sauvegardés, les vidéos du mode Sentinelle et les clips récents. Les copies déchiffrées gardent la même organisation que sur la clé.</p></div></details>
+<details class="acc"><summary>Mes vidéos sont-elles envoyées quelque part ?</summary><div><p>Non. Le déchiffrement se fait sur votre ordinateur. Seule la demande de clés part chez Tesla, avec votre jeton. Le code est public : vous pouvez le vérifier.</p></div></details>
+<details class="acc"><summary>Est-ce un outil officiel de Tesla ?</summary><div><p>Non. C'est un projet indépendant et open source, sans lien avec Tesla. Il utilise le même service de clés que le site officiel, avec votre propre compte. À utiliser uniquement sur vos propres enregistrements.</p></div></details>
+<details class="acc"><summary>Faut-il Claude Code pour déchiffrer ?</summary><div><p>Non. Claude Code sert seulement au tri automatique. Le déchiffrement fonctionne avec Python seul.</p></div></details>
+<details class="acc"><summary>Quelles vidéos sont concernées ?</summary><div><p>Celles que la voiture a chiffrées après l'activation du chiffrement des enregistrements de la caméra embarquée (mise à jour 2026.20 et suivantes). Seules les vidéos <code>.mp4</code> sont déchiffrées ; les petits fichiers <code>event.json</code> et <code>thumb.png</code> sont copiés tels quels, et l'heure de l'événement se lit dans le nom du dossier.</p></div></details>
+<details class="acc"><summary>Ça marche vraiment sous Windows et macOS ?</summary><div><p>Le déchiffrement a été testé sous Linux. Windows et macOS utilisent le même code et sont pris en charge, mais n'ont pas encore été testés sur de vrais ordinateurs. Si quelque chose ne fonctionne pas, <a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/issues">signalez-le sur GitHub</a>.</p></div></details>
+<details class="acc"><summary>Que faire si le jeton expire en cours de route ?</summary><div><p>Récupérez-en un nouveau et relancez la même commande : l'outil reprend où il s'était arrêté.</p></div></details>
+</div></section>
+
+<footer class="band"><div class="wrap narrow">
+<p>Projet open source sous licence MIT, sur <a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">GitHub</a>. Le format de chiffrement a été documenté par <a href="https://github.com/crstian19/tesla-dashcam-decrypt-go">crstian19/tesla-dashcam-decrypt-go</a> et <a href="https://github.com/XGxF3/tesla-dashcam-decrypt">XGxF3/tesla-dashcam-decrypt</a> ; cet outil en est une implémentation indépendante en Python.</p>
+<p>Projet indépendant, sans lien avec Tesla, Inc. « Tesla » est une marque de son propriétaire.</p>
+</div></footer>
+
+<script>
+{
+  const dev = '<div class="tabs"><span>Elements</span><span>Console</span><span class="on">Network</span><span>Sources</span></div>' +
+    '<div class="cols"><div class="list"><div>config.js</div><div class="sel">batch</div><div>app.css</div><div>logo.svg</div></div>' +
+    '<div class="det"><div class="h">Request Headers</div><div>accept: application/json</div><div><span class="hl">authorization:</span> Bearer eyJhbGciOi…exemple</div><div>content-type: application/json</div></div></div>';
+  document.querySelectorAll('.dev').forEach(d => { d.innerHTML = dev; });
+
+  document.querySelectorAll('.cmd button').forEach(b => b.addEventListener('click', async () => {
+    const pre = b.previousElementSibling;
+    try { await navigator.clipboard.writeText(pre.textContent); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+    b.textContent = 'Copié'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = 'Copier'; b.classList.remove('ok'); }, 1600);
+  }));
+
+  document.querySelectorAll('.lang a:not([aria-current])').forEach(a => a.addEventListener('click', () => { if (location.hash) a.href = a.getAttribute('href') + location.hash; }));
+  const all = [...document.querySelectorAll('.os')];
+  all.forEach(d => d.addEventListener('toggle', () => { if (d.open) all.forEach(o => { if (o !== d) o.open = false; }); }));
+
+  const ua = navigator.userAgent;
+  const mine = /Windows/.test(ua) ? 'os-windows' : (/Macintosh/.test(ua) ? 'os-mac' : (/Linux|X11/.test(ua) && !/Android/.test(ua) ? 'os-linux' : null));
+  if (mine) { const el = document.getElementById(mine); el.classList.add('mine'); all[0].before(el); el.open = true; }
+  const h = location.hash.slice(1);
+  if (h.startsWith('os-') && document.getElementById(h)) document.getElementById(h).open = true;
+}
+</script>
+</body>
+</html>
