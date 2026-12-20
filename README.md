@@ -310,6 +310,10 @@ contact sheets: one image every 5 seconds from all six cameras, over the 2½ min
 pressed the button. Several helper agents review these sheets in parallel, starting with the last
 seconds. When a moment looks suspicious, they zoom in with one image every 2 seconds. For each
 recording they note whether there is an event, what happens, at what time, and which cameras show it.
+For every event they check all six cameras so that every angle that shows it is kept (for a crash on
+the motorway: front, right pillar, right repeater and back). If someone is hanging around the car, all
+six cameras are kept. If the action lasts more than 15 seconds, they go back to where it starts and
+forward to where it ends, and keep every minute in between.
 During this review, nothing on the drive is changed.
 
 **4. Filing the first results.** Claude first does a dry run to check that every file will go to
@@ -742,6 +746,10 @@ parallèle, en commençant par les dernières secondes. Quand un moment paraît 
 une image toutes les 2 secondes. Pour chaque enregistrement, ils notent s'il y a un événement, ce qui
 se passe, à quelle heure et quelles caméras le montrent. Pendant cette analyse, rien n'est modifié
 sur la clé.
+Pour chaque événement, ils vérifient les six caméras pour garder tous les angles qui le montrent
+(pour un accident sur l'autoroute : avant, montant droit, rétro droit et arrière). Si quelqu'un rôde
+autour de la voiture, les six caméras sont gardées. Si l'action dure plus de 15 secondes, ils remontent
+jusqu'à son début et vont jusqu'à sa fin, et gardent toutes les minutes entre les deux.
 
 **4. Rangement des premiers résultats.** Claude fait d'abord un essai à blanc pour vérifier que
 chaque fichier ira au bon endroit, puis range pour de bon :

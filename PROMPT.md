@@ -24,6 +24,9 @@ tu ranges tout. Les outils et consignes déjà au point sont dans le dossier `ou
   - `Tri/evenements/<date>_<nom_de_l_evenement>/` : un dossier par événement (ex : `2026-01-15_scooter_double_par_la_droite`),
     avec **seulement les caméras qui montrent l'action** et seulement les clips concernés, plus `event.json`,
     `thumb.png` et un `description.txt` (qui fait quoi, à quelle heure, quelles caméras, séquence d'origine).
+    Pour chaque événement : vérifie les 6 caméras et garde **tous les angles** où l'action se voit ;
+    si quelqu'un **rôde ou agit autour de la voiture**, garde les 6 caméras ; si l'action dure **plus de 15 s**,
+    remonte jusqu'à son début et va jusqu'à sa fin, et garde **tous les clips** qui la couvrent.
     Les cas douteux vont aussi ici, avec un nom qui commence par `doute_`.
   - `Tri/a_supprimer/<séquence>/` : tout le reste (caméras/clips inutiles des événements gardés, et les
     séquences où il n'y a rien, avec un `note.txt` qui dit pourquoi).
