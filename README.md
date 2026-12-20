@@ -18,7 +18,7 @@ and automatically sort the footage into named events with Claude Code.
 ### Overview
 
 A Tesla records six cameras onto a USB drive. Each press of the dashcam button saves about ten
-minutes of footage, so a drive quickly fills up with hundreds of gigabytes that nobody has time
+minutes of footage, so a drive quickly fills up with tens of gigabytes of footage that nobody has time
 to watch. Since firmware 2026.20, the car can also encrypt these files. They then no longer play
 on a computer, and the car decrypts them only one clip at a time.
 
@@ -39,11 +39,12 @@ The decryption tool works on its own. You do not need Claude Code to use it.
 - a web browser: Chrome or Edge recommended;
 - the email and password of the Tesla account linked to the car;
 - the car's USB drive;
-- free space on the computer at least equal to the size of the videos on the drive (up to about
-  500 GB for a full drive). The tool checks this for you before starting.
+- free space on the computer at least equal to the size of the videos on the drive. That is
+  never more than the drive's capacity, for example 128 GB for the drive supplied with the car
+  if it is full, and often much less. The tool checks this for you before starting.
 
-The first time, setup takes about 10 minutes. Decrypting a full drive then takes one to two
-hours, and you can leave the computer alone during that time.
+The first time, setup takes about 10 minutes. Decrypting then takes from a few minutes to
+one or two hours for a large, full drive, and you can leave the computer alone during that time.
 
 **👇 Choose your system below** (click its name to open the guide).
 
@@ -440,7 +441,7 @@ Released under the MIT license. See [`LICENSE`](LICENSE).
 ### Présentation
 
 Une Tesla enregistre six caméras sur une clé USB. Chaque appui sur le bouton de la caméra
-embarquée sauvegarde une dizaine de minutes de vidéo : la clé se remplit vite de centaines de
+embarquée sauvegarde une dizaine de minutes de vidéo : la clé se remplit vite de dizaines de
 gigaoctets que personne n'a le temps de regarder. Depuis le firmware 2026.20, la voiture peut
 aussi chiffrer ces fichiers. Ils ne se lisent alors plus sur un ordinateur, et la voiture ne les
 déchiffre qu'un par un.
@@ -462,11 +463,12 @@ L'outil de déchiffrement fonctionne seul : Claude Code n'est pas nécessaire po
 - un navigateur web : Chrome ou Edge conseillés ;
 - l'adresse e-mail et le mot de passe du compte Tesla associé à la voiture ;
 - la clé USB de la voiture ;
-- de la place libre sur l'ordinateur, au moins autant que la taille des vidéos de la clé
-  (jusqu'à environ 500 Go pour une clé pleine). L'outil le vérifie avant de commencer.
+- de la place libre sur l'ordinateur, au moins autant que la taille des vidéos de la clé.
+  C'est au plus la capacité de la clé, par exemple 128 Go pour la clé fournie avec la voiture
+  si elle est pleine, et souvent bien moins. L'outil le vérifie avant de commencer.
 
-La première fois, l'installation prend une dizaine de minutes. Le déchiffrement d'une clé pleine
-prend ensuite une à deux heures, sans rien avoir à faire pendant ce temps.
+La première fois, l'installation prend une dizaine de minutes. Le déchiffrement prend ensuite de
+quelques minutes à une ou deux heures pour une grosse clé pleine, sans rien avoir à faire pendant ce temps.
 
 **👇 Choisissez votre système ci-dessous** (cliquez sur son nom pour ouvrir le guide).
 
