@@ -259,6 +259,59 @@ def choose_drive():
             return drives[int(choice) - 1]
 
 
+# ---------------------------------------------------------------- decryption loop
+def submit_all(ex, futs, pending, token, work, lock, st, echecs, workers):
+    """Ask Tesla for the keys batch by batch and queue the decryption of each file."""
+    while pending:
+        batch, seen, rest = [], set(), []
+        for h in pending:
+            if len(batch) < BATCH_SIZE and h["id"] not in seen:
+                seen.add(h["id"])
+                batch.append(h)
+            else:
+                rest.append(h)
+        pending = rest
+        try:
+            keys, errs = fetch_keys(token, batch)
+        except Unauthorized:
+            print("\nToken rejected or expired: get a new one from dashcam.tesla.com and run the "
+                  "same command again (finished files are skipped).")
+            print("Jeton refusé ou expiré : récupérez-en un nouveau sur dashcam.tesla.com et relancez "
+                  "la même commande (ce qui est déjà fait sera sauté).")
+            ex.shutdown(cancel_futures=True)
+            break
+        except RuntimeError as e:
+            with lock:
+                for h in batch:
+                    echecs.append(f"{h['rel']} : {e}")
+                    st["ko"] += 1
+            continue
+        for h in batch:
+            if h["id"] in keys:
+                futs.append(ex.submit(work, h, keys[h["id"]]))
+            else:
+                with lock:
+                    st["ko"] += 1
+                    echecs.append(f"{h['rel']} : {errs.get(h['id'], 'no key returned / pas de clé renvoyée')}")
+        # do not queue too far ahead of the workers
+        while sum(not f.done() for f in futs) > workers * 3:
+            time.sleep(0.2)
+
+
+def stop_cleanly(ex, st):
+    """Ctrl+C: let the files in progress finish, drop the rest, and explain how to resume."""
+    print("\n\nStopping: finishing the files in progress... / Arrêt : fin des fichiers en cours...", flush=True)
+    try:
+        ex.shutdown(wait=True, cancel_futures=True)
+    except KeyboardInterrupt:  # second Ctrl+C: quit at once (only the files in progress are lost)
+        print("\nStopped. / Arrêté.", flush=True)
+        os._exit(130)
+    print(f"Stopped after {st['ok']} files. Run the same command again to resume: finished files are skipped.")
+    print(f"Arrêté après {st['ok']} fichiers. Relancez la même commande pour reprendre : "
+          "ce qui est déjà fait sera sauté.", flush=True)
+    sys.exit(130)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description="Batch-decrypt Tesla dashcam clips from a USB drive. / "
@@ -377,46 +430,16 @@ def main():
             eta = el / max(st["go"], 1e-9) * (total_go - st["go"]) if st["go"] else 0
             bar = "█" * int(30 * done / len(todo)) + "░" * (30 - int(30 * done / len(todo)))
             print(f"\r{bar} {done}/{len(todo)} | {st['go']:.1f}/{total_go:.1f} GB | "
-                  f"failed/échecs {st['ko']} | ~{eta/60:.0f} min left/restantes ", end="", flush=True)
+                  f"failed/échecs {st['ko']} | ~{max(eta, 0)/60:.0f} min left/restantes ", end="", flush=True)
 
     pending = list(todo)
     with cf.ThreadPoolExecutor(a.workers) as ex:
         futs = []
-        while pending:
-            batch, seen, rest = [], set(), []
-            for h in pending:
-                if len(batch) < BATCH_SIZE and h["id"] not in seen:
-                    seen.add(h["id"])
-                    batch.append(h)
-                else:
-                    rest.append(h)
-            pending = rest
-            try:
-                keys, errs = fetch_keys(token, batch)
-            except Unauthorized:
-                print("\nToken rejected or expired: get a new one from dashcam.tesla.com and run the "
-                      "same command again (finished files are skipped).")
-                print("Jeton refusé ou expiré : récupérez-en un nouveau sur dashcam.tesla.com et relancez "
-                      "la même commande (ce qui est déjà fait sera sauté).")
-                ex.shutdown(cancel_futures=True)
-                break
-            except RuntimeError as e:
-                with lock:
-                    for h in batch:
-                        echecs.append(f"{h['rel']} : {e}")
-                        st["ko"] += 1
-                continue
-            for h in batch:
-                if h["id"] in keys:
-                    futs.append(ex.submit(work, h, keys[h["id"]]))
-                else:
-                    with lock:
-                        st["ko"] += 1
-                        echecs.append(f"{h['rel']} : {errs.get(h['id'], 'no key returned / pas de clé renvoyée')}")
-            # do not queue too far ahead of the workers
-            while sum(not f.done() for f in futs) > a.workers * 3:
-                time.sleep(0.2)
-        cf.wait(futs)
+        try:
+            submit_all(ex, futs, pending, token, work, lock, st, echecs, a.workers)
+            cf.wait(futs)
+        except KeyboardInterrupt:
+            stop_cleanly(ex, st)
 
     mins = (time.time() - t0) / 60
     print(f"\nDone: {st['ok']} decrypted, {st['ko']} failed, {len(copies)} copied, "
@@ -432,4 +455,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:  # Ctrl+C before decryption started (e.g. at the token prompt)
+        print("\nStopped, nothing was decrypted. / Arrêté, rien n'a été déchiffré.")
+        sys.exit(130)
