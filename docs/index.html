@@ -147,11 +147,13 @@ img,svg{max-width:100%}
 .wrap{max-width:1180px;margin:auto}
 .narrow{max-width:860px}
 .zone{background:var(--zone)}
-.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:0 max(5vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-bottom:3px solid #d0202a;padding:0 max(5vw,16px)}
 .top .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
 .top b{font-family:"Space Grotesk",sans-serif;font-weight:600;white-space:nowrap}
 .nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
 .nav a{flex:none;color:#fff;text-decoration:none;padding:8px 12px;border-radius:6px;font-size:15px}
+.nav a.gh{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.5);margin-left:6px}
+.facts a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .nav a:hover,.nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
 .top b{flex:none}
 .lang{margin-left:auto}
@@ -167,14 +169,14 @@ img,svg{max-width:100%}
 .k{text-decoration:none;color:var(--acc);background:linear-gradient(transparent 68%,light-dark(#d6e0ff,#1e2a5c) 68%);padding:0 .08em}
 .k:hover,.k:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 .sec{display:flex;align-items:center;gap:18px;background:var(--blue);color:#fff;padding:20px 24px;border-radius:16px;font-size:clamp(28px,4vw,42px);margin-bottom:28px;box-shadow:0 10px 30px rgba(18,64,224,.25)}
-.sec span{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:var(--blue);font-size:.8em}
+.sec span{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;color:#d0202a;font-size:.8em}
 .lead{font-size:19px;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;border:2px solid var(--blue)}
 .btn.ghost{background:transparent;color:var(--acc);border-color:currentColor}
 .btn:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--warnline);outline-offset:2px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--mute);padding:0;list-style:none}
-.facts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+.facts li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d0202a;margin-right:8px;vertical-align:middle}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px}
 .num{border-top:3px solid var(--blue);padding-top:14px}
 .num strong{display:block;font:600 clamp(36px,5vw,50px)/1 "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:6px}
@@ -262,7 +264,7 @@ footer a{color:#c8d3ff}
 <header class="top"><div class="wrap">
 <b>Dashcam Tesla · déchiffrer et trier</b>
 <nav class="nav" aria-label="Sections">
-<a href="#guide">Guide</a><a href="#tri">Tri</a><a href="#confidentialite">Confidentialité</a><a href="#faq">FAQ</a><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">GitHub</a>
+<a href="#guide">Déchiffrer</a><a href="#tri">Tri</a><a href="#confidentialite">Confidentialité</a><a href="#faq">FAQ</a><a class="gh" href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a>
 </nav>
 <div class="lang" aria-label="Langue / Language"><a aria-current="page" lang="fr" hreflang="fr" href="./"><svg width="22" height="15" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg><span>FR</span></a><a lang="en" hreflang="en" href="en/"><svg width="22" height="15" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><span>EN</span></a></div>
 </div></header>
@@ -274,9 +276,8 @@ footer a{color:#c8d3ff}
 <div class="btns">
 <a class="btn" href="#guide">Suivre le guide pas à pas</a>
 <a class="btn ghost" href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt/archive/refs/heads/main.zip">Télécharger</a>
-<a class="btn ghost" href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">Voir le code sur GitHub</a>
 </div>
-<ul class="facts"><li>Gratuit</li><li>Code ouvert et vérifiable</li><li>Windows, macOS, Linux</li></ul>
+<ul class="facts"><li>Gratuit</li><li><a href="https://github.com/sanaggar/tesla-dashcam-sort-and-decrypt">Code ouvert et vérifiable</a></li><li>Windows, macOS, Linux</li></ul>
 </div>
 <svg class="car" viewBox="0 0 520 500" role="img" aria-label="Vue de dessus d'un SUV électrique compact avec ses six caméras et leurs champs de vision : avant, arrière, les deux caméras des rétros sur les ailes qui regardent vers l'arrière, et les deux caméras des montants qui regardent vers l'avant et les côtés">
 <defs>
@@ -299,7 +300,7 @@ footer a{color:#c8d3ff}
 <path d="M214 164 C232 152 262 150 284 154" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M191 214 L329 214 M192 330 L328 330" stroke="#2c3454" stroke-width="3"/>
 <path d="M190 438 C228 448 292 448 330 438 L331 444 C292 454 228 454 189 444Z" fill="#d21f3c"/>
-<g fill="#ff9f1c" stroke="#fff" stroke-width="3"><circle cx="260" cy="158" r="8"/><circle cx="260" cy="432" r="8"/><circle cx="192" cy="250" r="8"/><circle cx="328" cy="250" r="8"/><circle cx="176" cy="140" r="8"/><circle cx="344" cy="140" r="8"/></g>
+<g fill="#d0202a" stroke="#fff" stroke-width="3"><circle cx="260" cy="158" r="8"/><circle cx="260" cy="432" r="8"/><circle cx="192" cy="250" r="8"/><circle cx="328" cy="250" r="8"/><circle cx="176" cy="140" r="8"/><circle cx="344" cy="140" r="8"/></g>
 </svg>
 </div></section>
 
